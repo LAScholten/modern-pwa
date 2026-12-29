@@ -74,6 +74,8 @@ class SearchManager extends BaseModule {
                 luw: "LÜW/LTV",
                 thyroid: "Schildklier",
                 thyroidExplanation: "Toelichting schildklier",
+                hypercholestrolmia: "Hypercholestrolmia",
+                polioencephalopathyPE: "Polioencephalopathy-PE",
                 country: "Land",
                 zipCode: "Postcode",
                 remarks: "Opmerkingen",
@@ -120,6 +122,18 @@ class SearchManager extends BaseModule {
                 thyroidStatus: {
                     "Negatief": "Tgaa Negatief",
                     "Positief": "Tgaa Positive"
+                },
+                hcStatus: {
+                    "Vrij": "Vrij",
+                    "Drager": "Drager",
+                    "Lijder": "Lijder",
+                    "Onbekend": "Onbekend"
+                },
+                peStatus: {
+                    "Vrij": "Vrij",
+                    "Drager": "Drager",
+                    "Lijder": "Lijder",
+                    "Onbekend": "Onbekend"
                 },
                 
                 grade: "Graad",
@@ -205,6 +219,8 @@ class SearchManager extends BaseModule {
                 luw: "LÜW/LTV",
                 thyroid: "Thyroid",
                 thyroidExplanation: "Thyroid explanation",
+                hypercholestrolmia: "Hypercholestrolmia",
+                polioencephalopathyPE: "Polioencephalopathy-PE",
                 country: "Country",
                 zipCode: "Zip code",
                 remarks: "Remarks",
@@ -251,6 +267,18 @@ class SearchManager extends BaseModule {
                 thyroidStatus: {
                     "Negatief": "Tgaa Negative",
                     "Positief": "Tgaa Positive"
+                },
+                hcStatus: {
+                    "Vrij": "Clear",
+                    "Drager": "Carrier",
+                    "Lijder": "Affected",
+                    "Onbekend": "Unknown"
+                },
+                peStatus: {
+                    "Vrij": "Clear",
+                    "Drager": "Carrier",
+                    "Lijder": "Affected",
+                    "Onbekend": "Unknown"
                 },
                 
                 pedigreeButton: "Pedigree",
@@ -331,11 +359,26 @@ class SearchManager extends BaseModule {
                 luw: "LÜW/LTV",
                 thyroid: "Schilddrüse",
                 thyroidExplanation: "Schilddrüse Erklärung",
+                hypercholestrolmia: "Hypercholestrolmia",
+                polioencephalopathyPE: "Polioencephalopathy-PE",
                 country: "Land",
                 zipCode: "Postleitzahl",
                 remarks: "Bemerkungen",
                 healthInfo: "Gesundheitsinformationen",
                 additionalInfo: "Zusätzliche Informationen",
+                
+                hcStatus: {
+                    "Vrij": "Frei",
+                    "Drager": "Träger",
+                    "Lijder": "Betroffen",
+                    "Onbekend": "Unbekannt"
+                },
+                peStatus: {
+                    "Vrij": "Frei",
+                    "Drager": "Träger",
+                    "Lijder": "Betroffen",
+                    "Onbekend": "Unbekannt"
+                },
                 
                 pedigreeButton: "Ahnentafel",
                 pedigreeTitle: "Ahnentafel von {name}",
@@ -1338,7 +1381,7 @@ class SearchManager extends BaseModule {
         };
         
         const getHealthBadge = (value, type) => {
-            if (!value || value === '') {
+            if (!value || String(value).trim() === '') {
                 return `<span class="badge bg-secondary">${t('unknown')}</span>`;
             }
             
@@ -1374,6 +1417,31 @@ class SearchManager extends BaseModule {
                     badgeClass = 'badge-thyroid';
                     badgeText = t('thyroidStatus', value) || value;
                     break;
+                case 'hc':
+                case 'pe': {
+                    const normalized = String(value).trim().toLowerCase();
+                    if (normalized === '' || normalized === 'onbekend' || normalized === 'unknown' || normalized === 'unbekannt') {
+                        return `<span class="badge bg-secondary">${t('unknown')}</span>`;
+                    }
+                    const canonicalMap = {
+                        'vrij': 'Vrij',
+                        'free': 'Vrij',
+                        'clear': 'Vrij',
+                        'frei': 'Vrij',
+                        'drager': 'Drager',
+                        'carrier': 'Drager',
+                        'träger': 'Drager',
+                        'traeger': 'Drager',
+                        'lijder': 'Lijder',
+                        'affected': 'Lijder',
+                        'betroffen': 'Lijder'
+                    };
+                    const lookupKey = canonicalMap[normalized] || String(value).trim();
+                    const statusKey = type === 'hc' ? 'hcStatus' : 'peStatus';
+                    badgeClass = type === 'hc' ? 'badge-hc' : 'badge-pe';
+                    badgeText = t(statusKey, lookupKey) || value;
+                    break;
+                }
                 default:
                     badgeClass = 'badge bg-secondary';
             }
@@ -1547,6 +1615,16 @@ class SearchManager extends BaseModule {
                             <div class="fw-bold mb-1">${t('thyroid')}</div>
                             <div>${getHealthBadge(dog.schildklier, 'thyroid')}</div>
                             ${dog.schildklierverklaring ? `<div class="text-muted small mt-1">${dog.schildklierverklaring}</div>` : ''}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <div class="fw-bold mb-1">${t('hypercholestrolmia')}</div>
+                            <div>${getHealthBadge(dog.HC, 'hc')}</div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <div class="fw-bold mb-1">${t('polioencephalopathyPE')}</div>
+                            <div>${getHealthBadge(dog.PE, 'pe')}</div>
                         </div>
                     </div>
                 </div>
@@ -2057,6 +2135,16 @@ class SearchManager extends BaseModule {
                 
                 .badge-thyroid {
                     background-color: #28a745;
+                    color: white;
+                }
+                
+                .badge-hc {
+                    background-color: #0d6efd;
+                    color: white;
+                }
+                
+                .badge-pe {
+                    background-color: #6610f2;
                     color: white;
                 }
                 
@@ -3004,7 +3092,7 @@ class SearchManager extends BaseModule {
         };
         
         const getHealthBadge = (value, type) => {
-            if (!value || value === '') {
+            if (!value || String(value).trim() === '') {
                 return `<span class="badge bg-secondary">${t('unknown')}</span>`;
             }
             
@@ -3040,6 +3128,31 @@ class SearchManager extends BaseModule {
                     badgeClass = 'badge-thyroid';
                     badgeText = t('thyroidStatus', value) || value;
                     break;
+                case 'hc':
+                case 'pe': {
+                    const normalized = String(value).trim().toLowerCase();
+                    if (normalized === '' || normalized === 'onbekend' || normalized === 'unknown' || normalized === 'unbekannt') {
+                        return `<span class="badge bg-secondary">${t('unknown')}</span>`;
+                    }
+                    const canonicalMap = {
+                        'vrij': 'Vrij',
+                        'free': 'Vrij',
+                        'clear': 'Vrij',
+                        'frei': 'Vrij',
+                        'drager': 'Drager',
+                        'carrier': 'Drager',
+                        'träger': 'Drager',
+                        'traeger': 'Drager',
+                        'lijder': 'Lijder',
+                        'affected': 'Lijder',
+                        'betroffen': 'Lijder'
+                    };
+                    const lookupKey = canonicalMap[normalized] || String(value).trim();
+                    const statusKey = type === 'hc' ? 'hcStatus' : 'peStatus';
+                    badgeClass = type === 'hc' ? 'badge-hc' : 'badge-pe';
+                    badgeText = t(statusKey, lookupKey) || value;
+                    break;
+                }
                 default:
                     badgeClass = 'badge bg-secondary';
             }
@@ -3238,6 +3351,16 @@ class SearchManager extends BaseModule {
                                     <div class="fw-bold mb-1">${t('thyroid')}</div>
                                     <div>${getHealthBadge(dog.schildklier, 'thyroid')}</div>
                                     ${dog.schildklierverklaring ? `<div class="text-muted small mt-1">${dog.schildklierverklaring}</div>` : ''}
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <div class="fw-bold mb-1">${t('hypercholestrolmia')}</div>
+                                    <div>${getHealthBadge(dog.HC, 'hc')}</div>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <div class="fw-bold mb-1">${t('polioencephalopathyPE')}</div>
+                                    <div>${getHealthBadge(dog.PE, 'pe')}</div>
                                 </div>
                             </div>
                         </div>

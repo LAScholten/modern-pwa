@@ -44,7 +44,7 @@ const boekTranslations = {
                     </div>
                     <div class="col-md-8">
                         <h3>Mein Buch</h3>
-                        <p>Haben Sie Interesse an dem Buch? Leider noch nicht vorhanden</strong></p>
+                        <p>Haben Sie Interesse an dem Buch? Schick mir eine email: </strong>leoneurasier@gmail.com</strong></p>
                     </div>
                 </div>
             </div>

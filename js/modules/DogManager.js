@@ -78,6 +78,16 @@ class DogManager extends BaseModule {
                 thyroidNegative: "Tgaa Negatief",
                 thyroidPositive: "Tgaa Positief",
                 thyroidExplanation: "Toelichting schildklier",
+                hypercholestrolmia: "Hypercholestrolmia",
+                hcFree: "Vrij",
+                hcCarrier: "Drager",
+                hcAffected: "Lijder",
+                hcUnknown: "Onbekend",
+                polioencephalopathyPE: "Polioencephalopathy-PE",
+                peFree: "Vrij",
+                peCarrier: "Drager",
+                peAffected: "Lijder",
+                peUnknown: "Onbekend",
                 country: "Land",
                 zipCode: "Postcode",
                 addPhoto: "Foto toevoegen",
@@ -182,6 +192,16 @@ class DogManager extends BaseModule {
                 thyroidNegative: "Tgaa Negative",
                 thyroidPositive: "Tgaa Positive",
                 thyroidExplanation: "Thyroid explanation",
+                hypercholestrolmia: "Hypercholestrolmia",
+                hcFree: "Clear",
+                hcCarrier: "Carrier",
+                hcAffected: "Affected",
+                hcUnknown: "Unknown",
+                polioencephalopathyPE: "Polioencephalopathy-PE",
+                peFree: "Clear",
+                peCarrier: "Carrier",
+                peAffected: "Affected",
+                peUnknown: "Unknown",
                 country: "Country",
                 zipCode: "Zip code",
                 addPhoto: "Add photo",
@@ -286,6 +306,16 @@ class DogManager extends BaseModule {
                 thyroidNegative: "Tgaa Negativ",
                 thyroidPositive: "Tgaa Positief",
                 thyroidExplanation: "Schilddrüse Erklärung",
+                hypercholestrolmia: "Hypercholestrolmia",
+                hcFree: "Frei",
+                hcCarrier: "Träger",
+                hcAffected: "Betroffen",
+                hcUnknown: "Unbekannt",
+                polioencephalopathyPE: "Polioencephalopathy-PE",
+                peFree: "Frei",
+                peCarrier: "Träger",
+                peAffected: "Betroffen",
+                peUnknown: "Unbekannt",
                 country: "Land",
                 zipCode: "Postleitzahl",
                 addPhoto: "Foto hinzufügen",
@@ -452,6 +482,19 @@ class DogManager extends BaseModule {
         
         const birthDateValue = formatDateForDisplay(data.geboortedatum);
         const deathDateValue = formatDateForDisplay(data.overlijdensdatum);
+        
+        const normalizeHcPeValue = (val) => {
+            if (!val) return '';
+            const trimmed = String(val).trim();
+            const lower = trimmed.toLowerCase();
+            if (lower === 'onbekend' || lower === 'unknown' || lower === 'unbekannt') return '';
+            if (lower === 'vrij' || lower === 'clear' || lower === 'free' || lower === 'frei') return 'Vrij';
+            if (lower === 'drager' || lower === 'carrier' || lower === 'träger' || lower === 'traeger') return 'Drager';
+            if (lower === 'lijder' || lower === 'affected' || lower === 'betroffen') return 'Lijder';
+            return '';
+        };
+        const hcValue = normalizeHcPeValue(data.HC);
+        const peValue = normalizeHcPeValue(data.PE);
         
         let recentBreedsHTML = '';
         if (this.lastBreeds && this.lastBreeds.length > 0) {
@@ -677,6 +720,31 @@ class DogManager extends BaseModule {
                                     <input type="text" class="form-control" id="zipCode" value="${data.postcode || ''}">
                                 </div>
                             </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="hc" class="form-label fw-semibold">${t('hypercholestrolmia')}</label>
+                            <select class="form-select" id="hc">
+                                <option value="" ${hcValue === '' ? 'selected' : ''}>${t('hcUnknown')}</option>
+                                <option value="Vrij" ${hcValue === 'Vrij' ? 'selected' : ''}>${t('hcFree')}</option>
+                                <option value="Drager" ${hcValue === 'Drager' ? 'selected' : ''}>${t('hcCarrier')}</option>
+                                <option value="Lijder" ${hcValue === 'Lijder' ? 'selected' : ''}>${t('hcAffected')}</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="pe" class="form-label fw-semibold">${t('polioencephalopathyPE')}</label>
+                            <select class="form-select" id="pe">
+                                <option value="" ${peValue === '' ? 'selected' : ''}>${t('peUnknown')}</option>
+                                <option value="Vrij" ${peValue === 'Vrij' ? 'selected' : ''}>${t('peFree')}</option>
+                                <option value="Drager" ${peValue === 'Drager' ? 'selected' : ''}>${t('peCarrier')}</option>
+                                <option value="Lijder" ${peValue === 'Lijder' ? 'selected' : ''}>${t('peAffected')}</option>
+                            </select>
                         </div>
                     </div>
                 </div>
@@ -1446,6 +1514,8 @@ class DogManager extends BaseModule {
             dandyWalker: document.getElementById('dandyWalker').value || null,
             schildklier: document.getElementById('thyroid').value || null,
             schildklierverklaring: document.getElementById('thyroidExplanation')?.value.trim() || null,
+            HC: document.getElementById('hc')?.value || null,
+            PE: document.getElementById('pe')?.value || null,
             land: document.getElementById('country').value.trim() || null,
             postcode: document.getElementById('zipCode').value.trim() || null,
             opmerkingen: document.getElementById('remarks').value.trim() || null,

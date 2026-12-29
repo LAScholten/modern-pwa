@@ -136,6 +136,8 @@ class ZoekReu {
                     dw: "Dandy<br>Walker",
                     schildklier: "Tgaa",
                     ed: "ED",
+                    hc: "HC",
+                    pe: "PE",
                     locatie: "Locatie",
                     coi: "Combinatie<br>COI 6g"
                 },
@@ -279,6 +281,8 @@ class ZoekReu {
                     dw: "Dandy<br>Walker",
                     schildklier: "Tgaa",
                     ed: "ED",
+                    hc: "HC",
+                    pe: "PE",
                     locatie: "Location",
                     coi: "Combination<br>COI 6g"
                 },
@@ -422,6 +426,8 @@ class ZoekReu {
                     dw: "Dandy<br>Walker",
                     schildklier: "Tgaa",
                     ed: "ED",
+                    hc: "HC",
+                    pe: "PE",
                     locatie: "Standort",
                     coi: "Kombination<br>COI 6g"
                 },
@@ -542,6 +548,8 @@ class ZoekReu {
                 ogenverklaring: hond.ogenVerklaring || '',
                 dandyWalker: hond.dandyWalker || '',
                 schildklier: hond.schildklier || '',
+                HC: hond.HC || hond.hc || '',
+                PE: hond.PE || hond.pe || '',
                 schildklierverklaring: hond.schildklierVerklaring || '',
                 vachtkleur: hond.vachtkleur || '',
                 ras: hond.ras || '',
@@ -749,10 +757,20 @@ class ZoekReu {
         }
         
         try {
-            console.log(`🔬 Bereken combinatie COI voor teef ${teefId} × reu ${reuId}`);
+            const fId = Number(teefId);
+            const mId = Number(reuId);
+            if (!Number.isFinite(fId) || fId <= 0 || !Number.isFinite(mId) || mId <= 0) {
+                return '0.000';
+            }
             
-            const teef = this.allHonden.find(h => h.id == teefId);
-            const reu = this.allHonden.find(h => h.id == reuId);
+            // Snelle exacte route in COICalculator2 V10.0 (geen array kopiëren per reu)
+            if (typeof this.coiCalculator2.calculateCombinationCOI === 'function') {
+                const coiResult = this.coiCalculator2.calculateCombinationCOI(fId, mId, 6);
+                return coiResult != null ? String(coiResult) : '0.000';
+            }
+            
+            const teef = this.allHonden.find(h => Number(h.id) === fId);
+            const reu = this.allHonden.find(h => Number(h.id) === mId);
             
             if (!teef || !reu) {
                 console.error('❌ Teef of reu niet gevonden in database');
@@ -763,8 +781,8 @@ class ZoekReu {
                 id: -Date.now(),
                 naam: this.t('virtualPuppy'),
                 geslacht: 'onbekend',
-                vader_id: reu.id,
-                moeder_id: teef.id,
+                vader_id: Number(reu.id),
+                moeder_id: Number(teef.id),
                 vader: reu.naam,
                 moeder: teef.naam,
                 kennelnaam: this.t('combinedParents'),
@@ -2100,9 +2118,17 @@ class ZoekReu {
         
         this.selectedTeef = teef;
         
-        // Sla teef op in allHonden voor COI berekeningen
-        if (!this.allHonden.find(h => h.id === teef.id)) {
-            this.allHonden.push(teef);
+        // Sla teef op in allHonden en werk COICalculator2 bij indien nieuw
+        const teefNumId = Number(teef.id);
+        if (!this.allHonden.find(h => Number(h.id) === teefNumId)) {
+            this.allHonden.push({ ...teef, id: teefNumId, vader_id: teef.vader_id ? Number(teef.vader_id) : null, moeder_id: teef.moeder_id ? Number(teef.moeder_id) : null });
+            if (this.coiCalculator2) {
+                if (typeof this.coiCalculator2._setDogs === 'function') {
+                    this.coiCalculator2._setDogs(this.allHonden);
+                } else if (typeof COICalculator2 !== 'undefined') {
+                    this.coiCalculator2 = new COICalculator2(this.allHonden);
+                }
+            }
         }
         
         this.updateTeefInfoDisplay(teef);
@@ -2175,6 +2201,19 @@ class ZoekReu {
                 if (lowerValue === '1') return 'text-orange fw-bold';
                 if (lowerValue === '2' || lowerValue === '3') return 'text-danger fw-bold';
                 break;
+                
+            case 'hc':
+            case 'pe':
+                if (lowerValue === 'vrij' || lowerValue === 'clear' || lowerValue === 'free' || lowerValue === 'frei') {
+                    return 'text-success fw-bold';
+                }
+                if (lowerValue === 'drager' || lowerValue === 'carrier' || lowerValue === 'träger' || lowerValue === 'traeger') {
+                    return 'text-orange fw-bold';
+                }
+                if (lowerValue === 'lijder' || lowerValue === 'affected' || lowerValue === 'betroffen') {
+                    return 'text-danger fw-bold';
+                }
+                break;
         }
         
         return 'text-danger fw-bold';
@@ -2193,7 +2232,7 @@ class ZoekReu {
         
         if (!infoDiv) return;
         
-        let teefCOI = '0.0';
+        let teefCOI = '0.000';
         
         if (this.coiCalculator2 && teef.id) {
             try {
@@ -2331,9 +2370,10 @@ class ZoekReu {
     
     validateCOIInput(input) {
         const t = this.t.bind(this);
-        const value = parseFloat(input.value);
+        const raw = String(input.value || '').trim().replace(',', '.');
+        const value = parseFloat(raw);
         
-        if (input.value === '') {
+        if (raw === '') {
             input.classList.remove('is-invalid');
             return true;
         }
@@ -2455,10 +2495,17 @@ class ZoekReu {
         reuen = this.filterByHealth(reuen, criteria.health);
         console.log(`   ➡ Na gezondheidsfilter: ${reuen.length} reuen`);
         
-        // Filter op COI
-        if (criteria.maxCOI > 0 && this.selectedTeef && this.selectedTeef.id) {
-            reuen = await this.filterByCOI(reuen, this.selectedTeef.id, criteria.maxCOI);
-            console.log(`   ➡ Na COI filter (max ${criteria.maxCOI}%): ${reuen.length} reuen`);
+        // Bereken altijd combinatie COI 6g zodra een geldige teef is geselecteerd;
+        // filter alleen weg als de gebruiker een maximum COI heeft ingevuld.
+        const hasSelectedTeef = Boolean(this.selectedTeef && !this.selectedTeef.manualEntry && this.selectedTeef.id);
+        if (hasSelectedTeef && !this.coiCalculator2 && this.allHonden.length > 0 && typeof COICalculator2 !== 'undefined') {
+            await this.initCOICalculator();
+        }
+        const showCOIColumn = hasSelectedTeef && Boolean(this.coiCalculator2);
+        if (showCOIColumn) {
+            const maxCoiArg = criteria.hasMaxCOI ? criteria.maxCOI : null;
+            reuen = await this.filterByCOI(reuen, this.selectedTeef.id, maxCoiArg);
+            console.log(`   ➡ Na COI berekening (${criteria.hasMaxCOI ? 'max ' + criteria.maxCOI + '%' : 'alle reuen'}): ${reuen.length} reuen`);
         }
         
         // Sorteer op gezondheidsscore
@@ -2487,21 +2534,23 @@ class ZoekReu {
                                     <th>${t('resultColumns').dw}</th>
                                     <th>${t('resultColumns').schildklier}</th>
                                     <th>${t('resultColumns').ed}</th>
+                                    <th>${t('resultColumns').hc}</th>
+                                    <th>${t('resultColumns').pe}</th>
                                     <th>${t('resultColumns').locatie}</th>
                                     <th>${t('resultColumns').coi}</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                ${this.generateResultsTable(reuen, t, criteria.maxCOI > 0 && this.selectedTeef)}
+                                ${this.generateResultsTable(reuen, t, showCOIColumn)}
                             </tbody>
                         </table>
                     </div>
                     <div class="text-muted text-center mt-3">
                         <small>${reuen.length} reuen gevonden</small>
-                        ${criteria.maxCOI > 0 ? `<br><small>Maximale COI 6g: ${criteria.maxCOI}%</small>` : ''}
+                        ${criteria.hasMaxCOI ? `<br><small>Maximale COI 6g: ${criteria.maxCOI}%</small>` : ''}
                         ${criteria.excludeHonden.length > 0 ? `<br><small>${criteria.excludeHonden.length} honden uitgesloten in ${criteria.excludeGenerations} generaties</small>` : ''}
                         ${criteria.excludeKennels.length > 0 ? `<br><small>${criteria.excludeKennels.length} kennels uitgesloten in ${criteria.excludeKennelGenerations} generaties</small>` : ''}
-                        ${this.selectedTeef ? `<br><small>Toont combinatie COI 6g met ${this.selectedTeef.naam}</small>` : ''}
+                        ${showCOIColumn ? `<br><small>Toont combinatie COI 6g met ${this.selectedTeef.naam}</small>` : ''}
                         <br><small><i class="bi bi-info-circle"></i> ${t('pedigreeTooltip')}</small>
                     </div>
                 `;
@@ -2721,7 +2770,10 @@ class ZoekReu {
     
     getSearchCriteria() {
         const coiInput = document.getElementById('coiFilter');
-        const coiValue = coiInput ? parseFloat(coiInput.value) || 0 : 0;
+        const rawCoi = coiInput ? String(coiInput.value || '').trim().replace(',', '.') : '';
+        const parsedCoi = rawCoi !== '' ? parseFloat(rawCoi) : NaN;
+        const hasMaxCOI = !isNaN(parsedCoi);
+        const coiValue = hasMaxCOI ? parsedCoi : 0;
         
         const excludeGenerations = parseInt(document.getElementById('excludeGenerations').value) || 3;
         const excludeKennelGenerations = parseInt(document.getElementById('excludeKennelGenerations').value) || 3;
@@ -2729,6 +2781,7 @@ class ZoekReu {
         const criteria = {
             ras: document.getElementById('rasFilter')?.value || '',
             bornAfter: document.getElementById('bornAfterFilter')?.value.trim() || '',
+            hasMaxCOI: hasMaxCOI,
             maxCOI: coiValue,
             excludeHonden: this.excludeHonden,
             excludeGenerations: excludeGenerations,
@@ -2748,12 +2801,30 @@ class ZoekReu {
         return criteria;
     }
     
+    getHcPeValue(dog, field) {
+        if (!dog) return '';
+        if (field === 'HC') return dog.HC ?? dog.hc ?? '';
+        if (field === 'PE') return dog.PE ?? dog.pe ?? '';
+        return '';
+    }
+    
+    isHcPeAffected(value) {
+        const normalized = this.normalizeValue(value);
+        return normalized.includes('lijder') || normalized.includes('affected') || normalized.includes('betroffen');
+    }
+    
     filterByHealth(reuen, healthCriteria) {
+        // Lijders van HC of PE worden nooit getoond (ook als er geen gezondheidsfilter is gekozen)
+        const zonderLijders = reuen.filter(reu => {
+            return !this.isHcPeAffected(this.getHcPeValue(reu, 'HC')) &&
+                   !this.isHcPeAffected(this.getHcPeValue(reu, 'PE'));
+        });
+        
         if (Object.keys(healthCriteria).length === 0) {
-            return reuen;
+            return zonderLijders;
         }
         
-        return reuen.filter(reu => {
+        return zonderLijders.filter(reu => {
             for (const [test, selectedValue] of Object.entries(healthCriteria)) {
                 const reuValue = reu[this.getHealthFieldName(test)];
                 
@@ -2940,12 +3011,13 @@ class ZoekReu {
         return fieldMap[testKey] || testKey;
     }
     
-    async filterByCOI(reuen, teefId, maxCOI) {
-        if (!this.coiCalculator2 || !teefId || maxCOI <= 0) {
+    async filterByCOI(reuen, teefId, maxCOI = null) {
+        if (!this.coiCalculator2 || !teefId) {
             return reuen;
         }
         
-        console.log(`🔬 COI filtering: teef ${teefId}, max ${maxCOI}%`);
+        const applyLimit = maxCOI !== null && maxCOI !== undefined && !isNaN(maxCOI) && maxCOI >= 0;
+        console.log(`🔬 COI berekening: teef ${teefId}, max ${applyLimit ? maxCOI + '%' : 'geen filter'}`);
         
         const filteredReuen = [];
         
@@ -2963,22 +3035,38 @@ class ZoekReu {
         }
         
         try {
+            // Sync eventuele nieuwe reuen éénmalig vooraf zodat caches behouden blijven
+            const existingIds = new Set(this.allHonden.map(h => Number(h.id)));
+            let addedDogs = false;
+            for (const reu of reuen) {
+                const reuNumId = Number(reu.id);
+                if (Number.isFinite(reuNumId) && reuNumId > 0 && !existingIds.has(reuNumId)) {
+                    this.allHonden.push({ ...reu, id: reuNumId, vader_id: reu.vader_id ? Number(reu.vader_id) : null, moeder_id: reu.moeder_id ? Number(reu.moeder_id) : null });
+                    existingIds.add(reuNumId);
+                    addedDogs = true;
+                }
+            }
+            if (addedDogs && this.coiCalculator2 && typeof this.coiCalculator2._setDogs === 'function') {
+                this.coiCalculator2._setDogs(this.allHonden);
+            }
+            
             for (let i = 0; i < reuen.length; i++) {
                 const reu = reuen[i];
                 
                 try {
                     const comboCOI = await this.calculateComboCOI(teefId, reu.id);
                     const comboValue = parseFloat(comboCOI) || 0;
+                    const passes = !applyLimit || comboValue <= maxCOI;
                     
-                    console.log(`   ➡ ${reu.naam}: combo 6g=${comboValue}% (max: ${maxCOI}%) → ${comboValue <= maxCOI ? 'PASS' : 'FAIL'}`);
+                    console.log(`   ➡ ${reu.naam}: combo 6g=${comboValue}% (max: ${applyLimit ? maxCOI + '%' : 'geen'}) → ${passes ? 'PASS' : 'FAIL'}`);
                     
                     if (!reu._coiData) {
                         reu._coiData = {};
                     }
                     reu._coiData.combo = comboCOI;
-                    reu._coiData.passesFilter = comboValue <= maxCOI;
+                    reu._coiData.passesFilter = passes;
                     
-                    if (comboValue <= maxCOI) {
+                    if (passes) {
                         filteredReuen.push(reu);
                     }
                     
@@ -2989,7 +3077,10 @@ class ZoekReu {
                         reu._coiData = {};
                     }
                     reu._coiData.combo = '0.000';
-                    reu._coiData.passesFilter = false;
+                    reu._coiData.passesFilter = !applyLimit;
+                    if (!applyLimit) {
+                        filteredReuen.push(reu);
+                    }
                 }
             }
             
@@ -3073,6 +3164,15 @@ class ZoekReu {
         return priority[normalized] || 6;
     }
     
+    getHcPePriority(value) {
+        const normalized = this.normalizeValue(value);
+        if (normalized === 'vrij' || normalized === 'clear' || normalized === 'free' || normalized === 'frei') return 1;
+        if (normalized === 'drager' || normalized === 'carrier' || normalized === 'träger' || normalized === 'traeger') return 2;
+        if (normalized === 'onbekend' || normalized === 'unknown' || normalized === 'unbekannt' || normalized === 'niet getest' || normalized === 'not tested') return 3;
+        if (normalized.includes('lijder') || normalized.includes('affected') || normalized.includes('betroffen')) return 4;
+        return 3;
+    }
+    
     normalizeValue(value) {
         if (!value || value === '' || value === '?') return 'onbekend';
         return value.toString().toLowerCase().trim();
@@ -3103,6 +3203,14 @@ class ZoekReu {
             const edA = this.getEDPriority(a.elleboogdysplasie);
             const edB = this.getEDPriority(b.elleboogdysplasie);
             if (edA !== edB) return edA - edB;
+            
+            const hcA = this.getHcPePriority(this.getHcPeValue(a, 'HC'));
+            const hcB = this.getHcPePriority(this.getHcPeValue(b, 'HC'));
+            if (hcA !== hcB) return hcA - hcB;
+            
+            const peA = this.getHcPePriority(this.getHcPeValue(a, 'PE'));
+            const peB = this.getHcPePriority(this.getHcPeValue(b, 'PE'));
+            if (peA !== peB) return peA - peB;
             
             return (a.naam || '').localeCompare(b.naam || '');
         });
@@ -3159,6 +3267,20 @@ class ZoekReu {
                 return value.substring(0, 5);
             };
             
+            const formatHcPe = (value) => {
+                const normalized = this.normalizeValue(value);
+                if (normalized === 'vrij' || normalized === 'clear' || normalized === 'free' || normalized === 'frei') {
+                    return this.currentLang === 'en' ? 'Clear' : this.currentLang === 'de' ? 'Frei' : 'Vrij';
+                }
+                if (normalized === 'drager' || normalized === 'carrier' || normalized === 'träger' || normalized === 'traeger') {
+                    return this.currentLang === 'en' ? 'Carrier' : this.currentLang === 'de' ? 'Träger' : 'Drager';
+                }
+                if (normalized.includes('lijder') || normalized.includes('affected') || normalized.includes('betroffen')) {
+                    return this.currentLang === 'en' ? 'Affected' : this.currentLang === 'de' ? 'Betroffen' : 'Lijder';
+                }
+                return '?';
+            };
+            
             const displayName = reu.naam ? 
                 `${reu.naam} ${reu.kennelnaam ? reu.kennelnaam : ''}`.trim() : 
                 t('unknown');
@@ -3197,6 +3319,12 @@ class ZoekReu {
                     </td>
                     <td class="${this.getHealthColor(reu.elleboogdysplasie, 'ed')} text-center">
                         ${formatValue(reu.elleboogdysplasie)}
+                    </td>
+                    <td class="${this.getHealthColor(this.getHcPeValue(reu, 'HC'), 'hc')} text-center">
+                        ${formatHcPe(this.getHcPeValue(reu, 'HC'))}
+                    </td>
+                    <td class="${this.getHealthColor(this.getHcPeValue(reu, 'PE'), 'pe')} text-center">
+                        ${formatHcPe(this.getHcPeValue(reu, 'PE'))}
                     </td>
                     <td class="small text-center">${reu.land || ''}</td>
                     <td class="${this.getCOIColor(parseFloat(comboCOI))} text-center">

@@ -166,6 +166,8 @@ async voegHondToe(hond) {
       dandyWalker: hond.dandyWalker || null,
       schildklier: hond.schildklier || null,
       schildklierverklaring: hond.schildklierverklaring || null,
+      HC: hond.HC || hond.hc || null,
+      PE: hond.PE || hond.pe || null,
       
       // Locatie
       land: hond.land || null,
@@ -242,6 +244,8 @@ async updateHond(hondData) {
       dandyWalker: hondData.dandyWalker || null,
       schildklier: hondData.schildklier || null,
       schildklierverklaring: hondData.schildklierverklaring || null,
+      HC: hondData.HC || hondData.hc || null,
+      PE: hondData.PE || hondData.pe || null,
       land: hondData.land || null,
       postcode: hondData.postcode || null,
       opmerkingen: hondData.opmerkingen || null,

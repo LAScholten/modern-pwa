@@ -118,6 +118,16 @@ class DogDataManager extends BaseModule {
                 thyroidNegative: "Tgaa Negatief",
                 thyroidPositive: "Tgaa Positief",
                 thyroidExplanation: "Toelichting schildklier",
+                hypercholestrolmia: "Hypercholestrolmia",
+                hcFree: "Vrij",
+                hcCarrier: "Drager",
+                hcAffected: "Lijder",
+                hcUnknown: "Onbekend",
+                polioencephalopathyPE: "Polioencephalopathy-PE",
+                peFree: "Vrij",
+                peCarrier: "Drager",
+                peAffected: "Lijder",
+                peUnknown: "Onbekend",
                 country: "Land",
                 zipCode: "Postcode",
                 addPhoto: "Foto toevoegen",
@@ -258,6 +268,16 @@ class DogDataManager extends BaseModule {
                 thyroidNegative: "Tgaa Negative",
                 thyroidPositive: "Tgaa Positive",
                 thyroidExplanation: "Thyroid explanation",
+                hypercholestrolmia: "Hypercholestrolmia",
+                hcFree: "Clear",
+                hcCarrier: "Carrier",
+                hcAffected: "Affected",
+                hcUnknown: "Unknown",
+                polioencephalopathyPE: "Polioencephalopathy-PE",
+                peFree: "Clear",
+                peCarrier: "Carrier",
+                peAffected: "Affected",
+                peUnknown: "Unknown",
                 country: "Country",
                 zipCode: "Zip code",
                 addPhoto: "Add photo",
@@ -398,6 +418,16 @@ class DogDataManager extends BaseModule {
                 thyroidNegative: "Tgaa Negativ",
                 thyroidPositive: "Tgaa Positief",
                 thyroidExplanation: "Schilddrüse Erklärung",
+                hypercholestrolmia: "Hypercholestrolmia",
+                hcFree: "Frei",
+                hcCarrier: "Träger",
+                hcAffected: "Betroffen",
+                hcUnknown: "Unbekannt",
+                polioencephalopathyPE: "Polioencephalopathy-PE",
+                peFree: "Frei",
+                peCarrier: "Träger",
+                peAffected: "Betroffen",
+                peUnknown: "Unbekannt",
                 country: "Land",
                 zipCode: "Postleitzahl",
                 addPhoto: "Foto hinzufügen",
@@ -985,6 +1015,31 @@ class DogDataManager extends BaseModule {
                                             <div class="mb-3" id="thyroidExplanationContainer" style="display: block;">
                                                 <label for="thyroidExplanation" class="form-label fw-semibold">${t('thyroidExplanation')}</label>
                                                 <input type="text" class="form-control" id="thyroidExplanation">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="hc" class="form-label fw-semibold">${t('hypercholestrolmia')}</label>
+                                                <select class="form-select" id="hc">
+                                                    <option value="">${t('hcUnknown')}</option>
+                                                    <option value="Vrij">${t('hcFree')}</option>
+                                                    <option value="Drager">${t('hcCarrier')}</option>
+                                                    <option value="Lijder">${t('hcAffected')}</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="pe" class="form-label fw-semibold">${t('polioencephalopathyPE')}</label>
+                                                <select class="form-select" id="pe">
+                                                    <option value="">${t('peUnknown')}</option>
+                                                    <option value="Vrij">${t('peFree')}</option>
+                                                    <option value="Drager">${t('peCarrier')}</option>
+                                                    <option value="Lijder">${t('peAffected')}</option>
+                                                </select>
                                             </div>
                                         </div>
                                     </div>
@@ -1761,6 +1816,21 @@ class DogDataManager extends BaseModule {
         document.getElementById('luw').value = dog.luw || '';
         document.getElementById('thyroid').value = dog.schildklier || '';
         document.getElementById('thyroidExplanation').value = dog.schildklierverklaring || '';
+        
+        const normalizeHcPeValue = (val) => {
+            if (!val) return '';
+            const trimmed = String(val).trim();
+            const lower = trimmed.toLowerCase();
+            if (lower === 'onbekend' || lower === 'unknown' || lower === 'unbekannt') return '';
+            if (lower === 'vrij' || lower === 'clear' || lower === 'free' || lower === 'frei') return 'Vrij';
+            if (lower === 'drager' || lower === 'carrier' || lower === 'träger' || lower === 'traeger') return 'Drager';
+            if (lower === 'lijder' || lower === 'affected' || lower === 'betroffen') return 'Lijder';
+            return '';
+        };
+        const hcSelect = document.getElementById('hc');
+        if (hcSelect) hcSelect.value = normalizeHcPeValue(dog.HC);
+        const peSelect = document.getElementById('pe');
+        if (peSelect) peSelect.value = normalizeHcPeValue(dog.PE);
         document.getElementById('country').value = dog.land || '';
         document.getElementById('zipCode').value = dog.postcode || '';
         document.getElementById('remarks').value = dog.opmerkingen || '';
@@ -2213,6 +2283,8 @@ class DogDataManager extends BaseModule {
             luw: luwValue,
             schildklier: document.getElementById('thyroid').value || null,
             schildklierverklaring: document.getElementById('thyroidExplanation')?.value.trim() || null,
+            HC: document.getElementById('hc')?.value || null,
+            PE: document.getElementById('pe')?.value || null,
             land: document.getElementById('country').value.trim() || null,
             postcode: document.getElementById('zipCode').value.trim() || null,
             opmerkingen: document.getElementById('remarks').value.trim() || null,

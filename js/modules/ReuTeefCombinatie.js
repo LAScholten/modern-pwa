@@ -81,8 +81,20 @@ class ReuTeefCombinatie {
                 predictedPedigree: "Voorspelde stamboom",
                 combinedParents: "Combinatie ouders",
                 coi6Gen: "COI 6 Gen",
+                coiAllGen: "COI Alle Gen",
+                avk6Gen: "AVK 6 Gen",
                 homozygosity6Gen: "Homozygotie 6 Gen",
                 kinship6Gen: "Kinship 6 Gen",
+                hypercholestrolmia: "Hypercholestrolmia",
+                polioencephalopathyPE: "Polioencephalopathy-PE",
+                hcFree: "Vrij",
+                hcCarrier: "Drager",
+                hcAffected: "Lijder",
+                hcUnknown: "Onbekend",
+                peFree: "Vrij",
+                peCarrier: "Drager",
+                peAffected: "Lijder",
+                peUnknown: "Onbekend",
                 closePopup: "Sluiten",
                 predictedCoi: "Voorspelde Inteeltcoëfficiënt",
                 futurePuppyInfo: "Toekomstige Pup Informatie",
@@ -201,8 +213,20 @@ class ReuTeefCombinatie {
                 predictedPedigree: "Predicted pedigree",
                 combinedParents: "Combination parents",
                 coi6Gen: "COI 6 Gen",
+                coiAllGen: "COI All Gen",
+                avk6Gen: "AVK 6 Gen",
                 homozygosity6Gen: "Homozygotie 6 Gen",
                 kinship6Gen: "Kinship 6 Gen",
+                hypercholestrolmia: "Hypercholestrolmia",
+                polioencephalopathyPE: "Polioencephalopathy-PE",
+                hcFree: "Clear",
+                hcCarrier: "Carrier",
+                hcAffected: "Affected",
+                hcUnknown: "Unknown",
+                peFree: "Clear",
+                peCarrier: "Carrier",
+                peAffected: "Affected",
+                peUnknown: "Unknown",
                 closePopup: "Close",
                 predictedCoi: "Predicted Inbreeding Coefficient",
                 futurePuppyInfo: "Future Puppy Information",
@@ -321,8 +345,20 @@ class ReuTeefCombinatie {
                 predictedPedigree: "Vorhergesagter Ahnentafel",
                 combinedParents: "Kombination Eltern",
                 coi6Gen: "COI 6 Gen",
+                coiAllGen: "COI Alle Gen",
+                avk6Gen: "AVK 6 Gen",
                 homozygosity6Gen: "Homozygotie 6 Gen",
                 kinship6Gen: "Kinship 6 Gen",
+                hypercholestrolmia: "Hypercholestrolmia",
+                polioencephalopathyPE: "Polioencephalopathy-PE",
+                hcFree: "Frei",
+                hcCarrier: "Träger",
+                hcAffected: "Betroffen",
+                hcUnknown: "Unbekannt",
+                peFree: "Frei",
+                peCarrier: "Träger",
+                peAffected: "Betroffen",
+                peUnknown: "Unbekannt",
                 closePopup: "Schließen",
                 predictedCoi: "Vorhergesagter Inzuchtkoeffizient",
                 futurePuppyInfo: "Zukünftiger Welpen-Informationen",
@@ -541,7 +577,7 @@ class ReuTeefCombinatie {
                     
                     // Bewaar voor later gebruik (stamboom)
                     result.data.forEach(hond => {
-                        if (!this.allHonden.find(d => d.id === hond.id)) {
+                        if (!this.allHonden.find(d => Number(d.id) === Number(hond.id))) {
                             this.allHonden.push(hond);
                         }
                         this.hondenCache.set(hond.id, hond);
@@ -577,12 +613,12 @@ class ReuTeefCombinatie {
             },
             onChange: (value) => {
                 if (value) {
-                    const hond = this.allHonden.find(d => d.id === parseInt(value));
+                    const hond = this.allHonden.find(d => Number(d.id) === Number(value));
                     if (hond) {
                         this.selectTeef(hond);
                     } else {
                         // Haal de hond op uit de database als die nog niet in allHonden zit
-                        this.getHondById(parseInt(value)).then(hond => {
+                        this.getHondById(Number(value)).then(hond => {
                             if (hond) this.selectTeef(hond);
                         });
                     }
@@ -651,7 +687,7 @@ class ReuTeefCombinatie {
                     
                     // Bewaar voor later gebruik (stamboom)
                     result.data.forEach(hond => {
-                        if (!this.allHonden.find(d => d.id === hond.id)) {
+                        if (!this.allHonden.find(d => Number(d.id) === Number(hond.id))) {
                             this.allHonden.push(hond);
                         }
                         this.hondenCache.set(hond.id, hond);
@@ -687,11 +723,11 @@ class ReuTeefCombinatie {
             },
             onChange: (value) => {
                 if (value) {
-                    const hond = this.allHonden.find(d => d.id === parseInt(value));
+                    const hond = this.allHonden.find(d => Number(d.id) === Number(value));
                     if (hond) {
                         this.selectReu(hond);
                     } else {
-                        this.getHondById(parseInt(value)).then(hond => {
+                        this.getHondById(Number(value)).then(hond => {
                             if (hond) this.selectReu(hond);
                         });
                     }
@@ -945,6 +981,8 @@ class ReuTeefCombinatie {
                 .badge-eyes { background-color: #20c997 !important; color: white !important; }
                 .badge-dandy { background-color: #6610f2 !important; color: white !important; }
                 .badge-thyroid { background-color: #e83e8c !important; color: white !important; }
+                .badge-hc { background-color: #0d6efd !important; color: white !important; }
+                .badge-pe { background-color: #6610f2 !important; color: white !important; }
                 
                 @media (max-width: 768px) {
                     .dog-details-name {
@@ -1106,8 +1144,12 @@ class ReuTeefCombinatie {
     }
     
     async getHondById(id) {
-        if (!id || id === 0) return null;
+        const normalizedId = Number(id);
+        if (!Number.isFinite(normalizedId) || normalizedId === 0) return null;
         
+        if (this.hondenCache.has(normalizedId)) {
+            return this.hondenCache.get(normalizedId);
+        }
         if (this.hondenCache.has(id)) {
             return this.hondenCache.get(id);
         }
@@ -1119,17 +1161,17 @@ class ReuTeefCombinatie {
             const { data: hond, error } = await supabase
                 .from('honden')
                 .select('*')
-                .eq('id', id)
+                .eq('id', normalizedId)
                 .single();
             
             if (error || !hond) return null;
             
-            this.hondenCache.set(id, hond);
+            this.hondenCache.set(normalizedId, hond);
             if (hond.stamboomnr) {
                 this.hondenCache.set(hond.stamboomnr, hond);
             }
             
-            if (!this.allHonden.find(d => d.id === id)) {
+            if (!this.allHonden.find(d => Number(d.id) === normalizedId)) {
                 this.allHonden.push(hond);
             }
             
@@ -1170,7 +1212,7 @@ class ReuTeefCombinatie {
                 this.hondenCache.set(hond.stamboomnr, hond);
             }
             
-            if (!this.allHonden.find(d => d.id === hond.id)) {
+            if (!this.allHonden.find(d => Number(d.id) === Number(hond.id))) {
                 this.allHonden.push(hond);
             }
             
@@ -1263,7 +1305,15 @@ class ReuTeefCombinatie {
     
     calculateCOI(dogId) {
         // Basis implementatie - wordt overschreven door stamboom module
-        return { coi6Gen: '0.0', homozygosity6Gen: '0.0', kinship6Gen: '0.0' };
+        return {
+            coi6Gen: '0.000',
+            coiAllGen: '0.000',
+            homozygosity6Gen: '0.000',
+            kinship6Gen: '0.000',
+            avk6Gen: '0.00',
+            avkUnique: 0,
+            avkTotal: 0
+        };
     }
     
     getCOIColor(coiValue) {
@@ -1286,6 +1336,23 @@ class ReuTeefCombinatie {
             case 'eyes': badgeClass += 'badge-eyes'; break;
             case 'dandy': badgeClass += 'badge-dandy'; break;
             case 'thyroid': badgeClass += 'badge-thyroid'; break;
+            case 'hc':
+            case 'pe': {
+                const normalized = String(value).trim().toLowerCase();
+                if (!normalized || normalized === 'onbekend' || normalized === 'unknown' || normalized === 'unbekannt') {
+                    return `<span class="badge bg-secondary">${this.t(type === 'hc' ? 'hcUnknown' : 'peUnknown')}</span>`;
+                }
+                badgeClass += type === 'hc' ? 'badge-hc' : 'badge-pe';
+                let displayText = value;
+                if (normalized === 'vrij' || normalized === 'clear' || normalized === 'free' || normalized === 'frei') {
+                    displayText = this.t(type === 'hc' ? 'hcFree' : 'peFree');
+                } else if (normalized === 'drager' || normalized === 'carrier' || normalized === 'träger' || normalized === 'traeger') {
+                    displayText = this.t(type === 'hc' ? 'hcCarrier' : 'peCarrier');
+                } else if (normalized === 'lijder' || normalized === 'affected' || normalized === 'betroffen') {
+                    displayText = this.t(type === 'hc' ? 'hcAffected' : 'peAffected');
+                }
+                return `<span class="${badgeClass}">${this.escapeHtml(displayText)}</span>`;
+            }
             default: badgeClass += 'bg-secondary';
         }
         

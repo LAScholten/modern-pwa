@@ -105,6 +105,16 @@ class LitterManager {
                 thyroidNegative: "Tgaa Negatief",
                 thyroidPositive: "Tgaa Positief",
                 thyroidExplanation: "Toelichting schildklier",
+                hypercholestrolmia: "Hypercholestrolmia",
+                hcFree: "Vrij",
+                hcCarrier: "Drager",
+                hcAffected: "Lijder",
+                hcUnknown: "Onbekend",
+                polioencephalopathyPE: "Polioencephalopathy-PE",
+                peFree: "Vrij",
+                peCarrier: "Drager",
+                peAffected: "Lijder",
+                peUnknown: "Onbekend",
                 country: "Land",
                 zipCode: "Postcode",
                 addPhoto: "Foto toevoegen",
@@ -175,6 +185,8 @@ class LitterManager {
                 healthDandy: "Dandy",
                 healthLUW: "LÜW/LTV",
                 healthThyroid: "Tgaa",
+                healthHC: "HC",
+                healthPE: "PE",
                 healthCoat: "Vachtkleur",
                 healthGender: "Geslacht",
                 typeToSearch: "Typ minimaal 2 letters om te zoeken..."
@@ -244,6 +256,16 @@ class LitterManager {
                 thyroidNegative: "Tgaa Negative",
                 thyroidPositive: "Tgaa Positive",
                 thyroidExplanation: "Thyroid explanation",
+                hypercholestrolmia: "Hypercholestrolmia",
+                hcFree: "Clear",
+                hcCarrier: "Carrier",
+                hcAffected: "Affected",
+                hcUnknown: "Unknown",
+                polioencephalopathyPE: "Polioencephalopathy-PE",
+                peFree: "Clear",
+                peCarrier: "Carrier",
+                peAffected: "Affected",
+                peUnknown: "Unknown",
                 country: "Country",
                 zipCode: "Zip code",
                 addPhoto: "Add photo",
@@ -314,6 +336,8 @@ class LitterManager {
                 healthDandy: "Dandy",
                 healthLUW: "LÜW/LTV",
                 healthThyroid: "Tgaa",
+                healthHC: "HC",
+                healthPE: "PE",
                 healthCoat: "Coat Color",
                 healthGender: "Gender",
                 typeToSearch: "Type at least 2 characters to search..."
@@ -383,6 +407,16 @@ class LitterManager {
                 thyroidNegative: "Tgaa Negativ",
                 thyroidPositive: "Tgaa Positief",
                 thyroidExplanation: "Schilddrüse Erklärung",
+                hypercholestrolmia: "Hypercholestrolmia",
+                hcFree: "Frei",
+                hcCarrier: "Träger",
+                hcAffected: "Betroffen",
+                hcUnknown: "Unbekannt",
+                polioencephalopathyPE: "Polioencephalopathy-PE",
+                peFree: "Frei",
+                peCarrier: "Träger",
+                peAffected: "Betroffen",
+                peUnknown: "Unbekannt",
                 country: "Land",
                 zipCode: "Postleitzahl",
                 addPhoto: "Foto hinzufügen",
@@ -453,6 +487,8 @@ class LitterManager {
                 healthDandy: "Dandy",
                 healthLUW: "LÜW/LTV",
                 healthThyroid: "Tgaa",
+                healthHC: "HC",
+                healthPE: "PE",
                 healthCoat: "Fellfarbe",
                 healthGender: "Geschlecht",
                 typeToSearch: "Beginnen Sie mit der Eingabe, um zu suchen"
@@ -1159,6 +1195,8 @@ class LitterManager {
                 .health-badge.dandy { background-color: #fef9e7; color: #d68910; border: 1px solid #f1c40f; }
                 .health-badge.luw { background-color: #e8f0fe; color: #1e3a8a; border: 1px solid #3b82f6; }
                 .health-badge.thyroid { background-color: #fbeee6; color: #e74c3c; border: 1px solid #e74c3c; }
+                .health-badge.hc { background-color: #e7f1ff; color: #0d6efd; border: 1px solid #0d6efd; }
+                .health-badge.pe { background-color: #f0e8ff; color: #6610f2; border: 1px solid #6610f2; }
                 .health-badge.coat { background-color: #e8f6f3; color: #16a085; border: 1px solid #1abc9c; }
                 .health-badge.gender { background-color: #f4ecf7; color: #8e44ad; border: 1px solid #9b59b6; }
                 
@@ -1280,6 +1318,19 @@ class LitterManager {
         
         const birthDateValue = formatDateForDisplay(data.geboortedatum);
         const deathDateValue = formatDateForDisplay(data.overlijdensdatum);
+        
+        const normalizeHcPeValue = (val) => {
+            if (!val) return '';
+            const trimmed = String(val).trim();
+            const lower = trimmed.toLowerCase();
+            if (lower === 'onbekend' || lower === 'unknown' || lower === 'unbekannt') return '';
+            if (lower === 'vrij' || lower === 'clear' || lower === 'free' || lower === 'frei') return 'Vrij';
+            if (lower === 'drager' || lower === 'carrier' || lower === 'träger' || lower === 'traeger') return 'Drager';
+            if (lower === 'lijder' || lower === 'affected' || lower === 'betroffen') return 'Lijder';
+            return '';
+        };
+        const hcValue = normalizeHcPeValue(data.HC);
+        const peValue = normalizeHcPeValue(data.PE);
         
         // Genereer recente rassen knoppen (onder het invulveld)
         let recentBreedsHTML = '';
@@ -1603,6 +1654,32 @@ class LitterManager {
                                        data-original-value="${deathDateValue}">
                                 <div id="deathDateError" class="error-message" style="display: none;"></div>
                                 <small class="form-text text-muted">Voer datum in als DD-MM-JJJJ (bijv. 15-01-2023)</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Hypercholestrolmia (HC) en Polioencephalopathy-PE (PE) -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="hc" class="form-label">${t('hypercholestrolmia')}</label>
+                                <select class="form-select" id="hc">
+                                    <option value="" ${hcValue === '' ? 'selected' : ''}>${t('hcUnknown')}</option>
+                                    <option value="Vrij" ${hcValue === 'Vrij' ? 'selected' : ''}>${t('hcFree')}</option>
+                                    <option value="Drager" ${hcValue === 'Drager' ? 'selected' : ''}>${t('hcCarrier')}</option>
+                                    <option value="Lijder" ${hcValue === 'Lijder' ? 'selected' : ''}>${t('hcAffected')}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="pe" class="form-label">${t('polioencephalopathyPE')}</label>
+                                <select class="form-select" id="pe">
+                                    <option value="" ${peValue === '' ? 'selected' : ''}>${t('peUnknown')}</option>
+                                    <option value="Vrij" ${peValue === 'Vrij' ? 'selected' : ''}>${t('peFree')}</option>
+                                    <option value="Drager" ${peValue === 'Drager' ? 'selected' : ''}>${t('peCarrier')}</option>
+                                    <option value="Lijder" ${peValue === 'Lijder' ? 'selected' : ''}>${t('peAffected')}</option>
+                                </select>
                             </div>
                         </div>
                     </div>
@@ -2523,6 +2600,21 @@ class LitterManager {
             if (dog.schildklier) {
                 healthBadges.push(`<span class="health-badge thyroid"><span class="health-badge-label">${this.t('healthThyroid')}:</span>${dog.schildklier}</span>`);
             }
+            const formatHcPeBadge = (val, prefix) => {
+                if (!val) return '';
+                const lower = String(val).trim().toLowerCase();
+                if (lower === 'onbekend' || lower === 'unknown' || lower === 'unbekannt') return this.t(`${prefix}Unknown`);
+                if (lower === 'vrij' || lower === 'clear' || lower === 'free' || lower === 'frei') return this.t(`${prefix}Free`);
+                if (lower === 'drager' || lower === 'carrier' || lower === 'träger' || lower === 'traeger') return this.t(`${prefix}Carrier`);
+                if (lower === 'lijder' || lower === 'affected' || lower === 'betroffen') return this.t(`${prefix}Affected`);
+                return val;
+            };
+            if (dog.HC) {
+                healthBadges.push(`<span class="health-badge hc"><span class="health-badge-label">${this.t('healthHC')}:</span>${formatHcPeBadge(dog.HC, 'hc')}</span>`);
+            }
+            if (dog.PE) {
+                healthBadges.push(`<span class="health-badge pe"><span class="health-badge-label">${this.t('healthPE')}:</span>${formatHcPeBadge(dog.PE, 'pe')}</span>`);
+            }
             if (dog.vachtkleur) {
                 healthBadges.push(`<span class="health-badge coat"><span class="health-badge-label">${this.t('healthCoat')}:</span>${dog.vachtkleur}</span>`);
             }
@@ -2743,7 +2835,9 @@ class LitterManager {
             'eyes',
             'dandyWalker',
             'luw',
-            'thyroid'
+            'thyroid',
+            'hc',
+            'pe'
         ];
         
         healthFields.forEach(fieldId => {
@@ -2996,6 +3090,8 @@ class LitterManager {
             LUW: luwValue || null,
             schildklier: document.getElementById('thyroid')?.value || null,
             schildklierverklaring: document.getElementById('thyroidExplanation')?.value.trim() || null,
+            HC: document.getElementById('hc')?.value || null,
+            PE: document.getElementById('pe')?.value || null,
             
             // LOCATIE
             land: document.getElementById('country')?.value.trim() || null,
@@ -3121,6 +3217,8 @@ class LitterManager {
                 dandyWalker: dogData.dandyWalker,
                 luw: dogData.LUW,
                 schildklier: dogData.schildklier,
+                HC: dogData.HC,
+                PE: dogData.PE,
                 vader_id: dogData.vader_id,
                 moeder_id: dogData.moeder_id,
                 vader_stamboomnr: dogData.vader_stamboomnr,

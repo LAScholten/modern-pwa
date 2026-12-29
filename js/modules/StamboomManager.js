@@ -11,6 +11,7 @@
  * **NIEUW** - Vanuit detailpopup kan stamboom van geselecteerde hond worden geopend in nieuwe modal
  * **NIEUW** - Stamboom stack: bij openen nieuwe stamboom vanuit popup, kan je met sluiten terug naar vorige
  * **NIEUW** - LUW/LTV gezondheidsinformatie toegevoegd (ondersteunt zowel LUW als luw kolomnaam)
+ * **NIEUW** - HC (Hypercholestrolmia) & PE (Polioencephalopathy-PE) toegevoegd en COI 6 Gen / COI Alle Gen / AVK 6 Gen afgestemd op COICalculator V12.0
  * **NIEUW** - Rood uitroepteken in cards voor honden met opmerkingen of privé-informatie
  * **NIEUW** - Ouder ANALYSE knop toegevoegd in header voor voorouder analyse
  */
@@ -76,6 +77,16 @@ class StamboomManager extends BaseModule {
                 thyroid: "Schildklier",
                 eyesExplanation: "Verklaring ogen",
                 thyroidExplanation: "Toelichting schildklier",
+                hypercholestrolmia: "Hypercholestrolmia",
+                hcFree: "Vrij",
+                hcCarrier: "Drager",
+                hcAffected: "Lijder",
+                hcUnknown: "Onbekend",
+                polioencephalopathyPE: "Polioencephalopathy-PE",
+                peFree: "Vrij",
+                peCarrier: "Drager",
+                peAffected: "Lijder",
+                peUnknown: "Onbekend",
                 male: "Reu",
                 female: "Teef",
                 paternal: "Paternaal",
@@ -89,8 +100,10 @@ class StamboomManager extends BaseModule {
                 greatGrandparents: "Overgrootouders",
                 greatGreatGrandparents: "Overovergrootouders",
                 coi6Gen: "COI 6 Gen",
+                coiAllGen: "COI Alle Gen",
+                avk6Gen: "AVK 6 Gen",
                 kinship6Gen: "Kinship 6 Gen",
-                homozygosity6Gen: "Homozygotie 6 Gen",
+                homozygosity6Gen: "COI Alle Gen",
                 photos: "Foto's",
                 noPhotos: "Geen foto's beschikbaar",
                 clickToEnlarge: "Klik om te vergroten",
@@ -143,6 +156,16 @@ class StamboomManager extends BaseModule {
                 thyroid: "Thyroid",
                 eyesExplanation: "Eye explanation",
                 thyroidExplanation: "Thyroid explanation",
+                hypercholestrolmia: "Hypercholestrolmia",
+                hcFree: "Clear",
+                hcCarrier: "Carrier",
+                hcAffected: "Affected",
+                hcUnknown: "Unknown",
+                polioencephalopathyPE: "Polioencephalopathy-PE",
+                peFree: "Clear",
+                peCarrier: "Carrier",
+                peAffected: "Affected",
+                peUnknown: "Unknown",
                 male: "Male",
                 female: "Female",
                 paternal: "Paternal",
@@ -156,8 +179,10 @@ class StamboomManager extends BaseModule {
                 greatGrandparents: "Great Grandparents",
                 greatGreatGrandparents: "Great Great Grandparents",
                 coi6Gen: "COI 6 Gen",
+                coiAllGen: "COI All Gen",
+                avk6Gen: "AVK 6 Gen",
                 kinship6Gen: "Kinship 6 Gen",
-                homozygosity6Gen: "Homozygotie 6 Gen",
+                homozygosity6Gen: "COI All Gen",
                 photos: "Photos",
                 noPhotos: "No photos available",
                 clickToEnlarge: "Click to enlarge",
@@ -210,6 +235,16 @@ class StamboomManager extends BaseModule {
                 thyroid: "Schilddrüse",
                 eyesExplanation: "Augenerklärung",
                 thyroidExplanation: "Schilddrüse Erklärung",
+                hypercholestrolmia: "Hypercholestrolmia",
+                hcFree: "Frei",
+                hcCarrier: "Träger",
+                hcAffected: "Betroffen",
+                hcUnknown: "Unbekannt",
+                polioencephalopathyPE: "Polioencephalopathy-PE",
+                peFree: "Frei",
+                peCarrier: "Träger",
+                peAffected: "Betroffen",
+                peUnknown: "Unbekannt",
                 male: "Rüde",
                 female: "Hündin",
                 paternal: "Väterlich",
@@ -223,8 +258,10 @@ class StamboomManager extends BaseModule {
                 greatGrandparents: "Urgroßeltern",
                 greatGreatGrandparents: "Ururgroßeltern",
                 coi6Gen: "COI 6 Gen",
+                coiAllGen: "COI Alle Gen",
+                avk6Gen: "AVK 6 Gen",
                 kinship6Gen: "Kinship 6 Gen",
-                homozygosity6Gen: "Homozygotie 6 Gen",
+                homozygosity6Gen: "COI Alle Gen",
                 photos: "Fotos",
                 noPhotos: "Keine Fotos verfügbar",
                 clickToEnlarge: "Klicken zum Vergrößern",
@@ -804,82 +841,164 @@ class StamboomManager extends BaseModule {
     }
 
     calculateCOI(dogId) {
-        if (!dogId || dogId === 0) return { coi6Gen: '0.0', homozygosity6Gen: '0.0', kinship6Gen: '0.0' };
+        const zeroResult = {
+            coi6Gen: '0.000',
+            coiAllGen: '0.000',
+            homozygosity6Gen: '0.000',
+            kinship6Gen: '0.000',
+            avk6Gen: '0.00',
+            avkUnique: 0,
+            avkTotal: 0
+        };
+        const normalizedDogId = Number(dogId);
+        if (!Number.isFinite(normalizedDogId) || normalizedDogId <= 0) return zeroResult;
         
-        const dog = this.getDogByIdSync(dogId);
-        if (!dog) return { coi6Gen: '0.0', homozygosity6Gen: '0.0', kinship6Gen: '0.0' };
+        const dog = this.getDogByIdSync(normalizedDogId);
+        if (!dog) return zeroResult;
         
-        if (!dog.vader_id && !dog.vaderId) {
-            return { coi6Gen: '0.0', homozygosity6Gen: '0.0', kinship6Gen: '0.0' };
-        }
+        const avkResult = this.calculateAVK(normalizedDogId, 6);
+        const vaderId = Number(dog.vader_id ?? dog.vaderId);
+        const moederId = Number(dog.moeder_id ?? dog.moederId);
         
-        if (!dog.moeder_id && !dog.moederId) {
-            return { coi6Gen: '0.0', homozygosity6Gen: '0.0', kinship6Gen: '0.0' };
-        }
-        
-        const vaderId = dog.vader_id || dog.vaderId;
-        const moederId = dog.moeder_id || dog.moederId;
-        
-        if (vaderId === moederId) {
-            return { coi6Gen: '25.0', homozygosity6Gen: '25.0', kinship6Gen: '25.0' };
+        if (!Number.isFinite(vaderId) || vaderId <= 0 || !Number.isFinite(moederId) || moederId <= 0) {
+            return {
+                ...zeroResult,
+                avk6Gen: avkResult.avk,
+                avkUnique: avkResult.uniqueAncestors,
+                avkTotal: avkResult.totalPositions
+            };
         }
         
         if (this.coiCalculator) {
             try {
-                const result = this.coiCalculator.calculateCOI(dogId);
-                const kinship = this.calculateAverageKinship(dogId, 6);
+                const result = this.coiCalculator.calculateCOI(normalizedDogId);
+                const kinshipPct = this.calculateAverageKinship(normalizedDogId, 6);
+                const coi6Gen = result && result.coi6Gen != null ? String(result.coi6Gen) : '0.000';
+                const coiAllGen = result && result.coiAllGen != null ? String(result.coiAllGen) : '0.000';
                 
                 return {
-                    coi6Gen: result.coi6Gen || '0.0',
-                    homozygosity6Gen: result.coiAllGen || '0.0',
-                    kinship6Gen: kinship.toFixed(3)
+                    coi6Gen,
+                    coiAllGen,
+                    homozygosity6Gen: coiAllGen,
+                    kinship6Gen: kinshipPct.toFixed(3),
+                    avk6Gen: avkResult.avk,
+                    avkUnique: avkResult.uniqueAncestors,
+                    avkTotal: avkResult.totalPositions
                 };
             } catch (error) {
                 console.error('Fout in COICalculator:', error);
             }
         }
         
-        return { coi6Gen: '0.0', homozygosity6Gen: '0.0', kinship6Gen: '0.0' };
+        if (vaderId === moederId) {
+            return {
+                coi6Gen: '50.000',
+                coiAllGen: '50.000',
+                homozygosity6Gen: '50.000',
+                kinship6Gen: '50.000',
+                avk6Gen: avkResult.avk,
+                avkUnique: avkResult.uniqueAncestors,
+                avkTotal: avkResult.totalPositions
+            };
+        }
+        
+        return {
+            ...zeroResult,
+            avk6Gen: avkResult.avk,
+            avkUnique: avkResult.uniqueAncestors,
+            avkTotal: avkResult.totalPositions
+        };
+    }
+    
+    calculateAVK(dogId, maxGenerations = 6) {
+        const maxPositions = maxGenerations > 0 ? Math.pow(2, maxGenerations + 1) - 2 : 0;
+        const normalizedDogId = Number(dogId);
+        if (!Number.isFinite(normalizedDogId) || normalizedDogId <= 0 || maxGenerations <= 0) {
+            return { avk: '0.00', uniqueAncestors: 0, totalPositions: 0, maxPositions };
+        }
+        
+        if (this.coiCalculator && typeof this.coiCalculator.calculateAVK === 'function') {
+            try {
+                return this.coiCalculator.calculateAVK(normalizedDogId, maxGenerations);
+            } catch (error) {
+                console.error('Fout bij berekenen AVK via COICalculator:', error);
+            }
+        }
+        
+        // Fallback voor als een oudere COICalculator is geladen zonder calculateAVK()
+        const rootDog = this.getDogByIdSync(normalizedDogId);
+        if (!rootDog) {
+            return { avk: '0.00', uniqueAncestors: 0, totalPositions: 0, maxPositions };
+        }
+        
+        const uniqueIds = new Set();
+        let totalPositions = 0;
+        
+        const visit = (id, gen, activePath) => {
+            if (gen > maxGenerations) return;
+            const curId = Number(id);
+            if (!Number.isFinite(curId) || curId <= 0 || activePath.has(curId)) return;
+            
+            const dog = this.getDogByIdSync(curId);
+            if (!dog) return;
+            
+            totalPositions++;
+            uniqueIds.add(curId);
+            
+            if (gen < maxGenerations) {
+                activePath.add(curId);
+                const vId = Number(dog.vader_id ?? dog.vaderId);
+                const mId = Number(dog.moeder_id ?? dog.moederId);
+                if (Number.isFinite(vId) && vId > 0) visit(vId, gen + 1, activePath);
+                if (Number.isFinite(mId) && mId > 0) visit(mId, gen + 1, activePath);
+                activePath.delete(curId);
+            }
+        };
+        
+        const rootPath = new Set([normalizedDogId]);
+        const rootVId = Number(rootDog.vader_id ?? rootDog.vaderId);
+        const rootMId = Number(rootDog.moeder_id ?? rootDog.moederId);
+        if (Number.isFinite(rootVId) && rootVId > 0) visit(rootVId, 1, rootPath);
+        if (Number.isFinite(rootMId) && rootMId > 0) visit(rootMId, 1, rootPath);
+        
+        const avkValue = totalPositions > 0 ? (uniqueIds.size / totalPositions) * 100 : 0;
+        return {
+            avk: avkValue.toFixed(2),
+            uniqueAncestors: uniqueIds.size,
+            totalPositions,
+            maxPositions
+        };
     }
     
     getDogByIdSync(id) {
-        return this.allDogs.find(dog => dog.id === id) || this.dogDetailsCache.get(id);
+        const numId = Number(id);
+        if (!Number.isFinite(numId) || numId <= 0) return undefined;
+        return this.allDogs.find(dog => Number(dog.id) === numId) || this.dogDetailsCache.get(numId) || this.dogDetailsCache.get(id);
     }
     
     calculateAverageKinship(dogId, generations = 6) {
-        if (!this.coiCalculator || !dogId || dogId === 0) return 0;
+        if (!this.coiCalculator) return 0;
+        const normalizedDogId = Number(dogId);
+        if (!Number.isFinite(normalizedDogId) || normalizedDogId <= 0) return 0;
         
         try {
-            const dog = this.getDogByIdSync(dogId);
+            const dog = this.getDogByIdSync(normalizedDogId);
             if (!dog) return 0;
             
-            const vaderId = dog.vader_id || dog.vaderId;
-            const moederId = dog.moeder_id || dog.moederId;
+            const vaderId = Number(dog.vader_id ?? dog.vaderId);
+            const moederId = Number(dog.moeder_id ?? dog.moederId);
             
-            if (!vaderId || !moederId) return 0;
+            if (!Number.isFinite(vaderId) || vaderId <= 0 || !Number.isFinite(moederId) || moederId <= 0) return 0;
             
-            const allAncestors = this.coiCalculator._getAllAncestors(dogId, generations);
-            const ancestorIds = Array.from(allAncestors.keys());
+            const kinshipFn = typeof this.coiCalculator.calculateKinship === 'function'
+                ? this.coiCalculator.calculateKinship.bind(this.coiCalculator)
+                : (typeof this.coiCalculator._calculateKinship === 'function'
+                    ? this.coiCalculator._calculateKinship.bind(this.coiCalculator)
+                    : null);
+            if (!kinshipFn) return 0;
             
-            if (ancestorIds.length <= 1) return 0;
-            
-            let totalKinship = 0;
-            let pairCount = 0;
-            
-            const sampleSize = Math.min(ancestorIds.length, 30);
-            const step = Math.max(1, Math.floor(ancestorIds.length / sampleSize));
-            
-            for (let i = 0; i < ancestorIds.length; i += step) {
-                for (let j = i + step; j < ancestorIds.length; j += step) {
-                    if (i !== j) {
-                        const kinship = this.coiCalculator._calculateKinship(ancestorIds[i], ancestorIds[j], generations);
-                        totalKinship += kinship;
-                        pairCount++;
-                    }
-                }
-            }
-            
-            return pairCount > 0 ? (totalKinship / pairCount) * 100 : 0;
+            const kinship = kinshipFn(vaderId, moederId, generations);
+            return Number.isFinite(kinship) ? kinship * 100 : 0;
         } catch (error) {
             console.error('Fout bij berekenen kinship:', error);
             return 0;
@@ -1139,12 +1258,19 @@ class StamboomManager extends BaseModule {
         }
     }
     
+    hasKnownHealthValue(value) {
+        if (value === null || value === undefined) return false;
+        const normalized = String(value).trim().toLowerCase();
+        return normalized !== '' && normalized !== 'onbekend' && normalized !== 'unknown' && normalized !== 'unbekannt';
+    }
+    
     getHealthBadge(value, type) {
         if (!value || value === '') {
             return `<span class="badge bg-secondary">${this.t('unknown')}</span>`;
         }
         
         let badgeClass = 'badge ';
+        let displayText = value;
         switch(type) {
             case 'hip': badgeClass += 'badge-hd'; break;
             case 'elbow': badgeClass += 'badge-ed'; break;
@@ -1153,10 +1279,26 @@ class StamboomManager extends BaseModule {
             case 'dandy': badgeClass += 'badge-dandy'; break;
             case 'luw': badgeClass += 'badge-luw'; break;
             case 'thyroid': badgeClass += 'badge-thyroid'; break;
+            case 'hc':
+            case 'pe': {
+                const normalized = String(value).trim().toLowerCase();
+                if (!normalized || normalized === 'onbekend' || normalized === 'unknown' || normalized === 'unbekannt') {
+                    return `<span class="badge bg-secondary">${this.t(type === 'hc' ? 'hcUnknown' : 'peUnknown')}</span>`;
+                }
+                badgeClass += type === 'hc' ? 'badge-hc' : 'badge-pe';
+                if (normalized === 'vrij' || normalized === 'clear' || normalized === 'free' || normalized === 'frei') {
+                    displayText = this.t(type === 'hc' ? 'hcFree' : 'peFree');
+                } else if (normalized === 'drager' || normalized === 'carrier' || normalized === 'träger' || normalized === 'traeger') {
+                    displayText = this.t(type === 'hc' ? 'hcCarrier' : 'peCarrier');
+                } else if (normalized === 'lijder' || normalized === 'affected' || normalized === 'betroffen') {
+                    displayText = this.t(type === 'hc' ? 'hcAffected' : 'peAffected');
+                }
+                break;
+            }
             default: badgeClass += 'bg-secondary';
         }
         
-        return `<span class="${badgeClass}">${value}</span>`;
+        return `<span class="${badgeClass}">${displayText}</span>`;
     }
     
     async getDogCompactCardHTML(dog, relation = '', isMainDog = false, generation = 0) {
@@ -1417,13 +1559,13 @@ class StamboomManager extends BaseModule {
                                 </div>
                                 
                                 <div class="value-box">
-                                    <div class="value-label">${this.t('homozygosity6Gen')}</div>
-                                    <div class="value-number">${coiValues.homozygosity6Gen}%</div>
+                                    <div class="value-label">${this.t('coiAllGen')}</div>
+                                    <div class="value-number">${coiValues.coiAllGen}%</div>
                                 </div>
                                 
-                                <div class="value-box">
-                                    <div class="value-label">${this.t('kinship6Gen')}</div>
-                                    <div class="value-number">${coiValues.kinship6Gen}%</div>
+                                <div class="value-box"${coiValues.avkTotal > 0 ? ` title="${coiValues.avkUnique}/${coiValues.avkTotal}"` : ''}>
+                                    <div class="value-label">${this.t('avk6Gen')}</div>
+                                    <div class="value-number">${coiValues.avk6Gen}%</div>
                                 </div>
                             </div>
                             
@@ -1545,6 +1687,24 @@ class StamboomManager extends BaseModule {
                                 <div class="info-item info-item-full">
                                     <span class="info-label">${this.t('thyroidExplanation')}:</span>
                                     <span class="info-value">${dog.schildklierverklaring}</span>
+                                </div>
+                            </div>
+                            ` : ''}
+                            
+                            ${this.hasKnownHealthValue(dog.HC || dog.hc) ? `
+                            <div class="info-row">
+                                <div class="info-item info-item-full">
+                                    <span class="info-label">${this.t('hypercholestrolmia')}:</span>
+                                    <span class="info-value">${this.getHealthBadge(dog.HC || dog.hc, 'hc')}</span>
+                                </div>
+                            </div>
+                            ` : ''}
+                            
+                            ${this.hasKnownHealthValue(dog.PE || dog.pe) ? `
+                            <div class="info-row">
+                                <div class="info-item info-item-full">
+                                    <span class="info-label">${this.t('polioencephalopathyPE')}:</span>
+                                    <span class="info-value">${this.getHealthBadge(dog.PE || dog.pe, 'pe')}</span>
                                 </div>
                             </div>
                             ` : ''}
@@ -2930,6 +3090,25 @@ class StamboomManager extends BaseModule {
                 /* CSS voor LUW badge styling */
                 .badge-luw {
                     background-color: #6f42c1 !important;
+                    color: white !important;
+                    font-weight: 500 !important;
+                    padding: 4px 8px !important;
+                    border-radius: 12px !important;
+                    font-size: 0.85rem !important;
+                }
+                
+                /* CSS voor HC & PE badge styling */
+                .badge-hc {
+                    background-color: #0d6efd !important;
+                    color: white !important;
+                    font-weight: 500 !important;
+                    padding: 4px 8px !important;
+                    border-radius: 12px !important;
+                    font-size: 0.85rem !important;
+                }
+                
+                .badge-pe {
+                    background-color: #6610f2 !important;
                     color: white !important;
                     font-weight: 500 !important;
                     padding: 4px 8px !important;
