@@ -2818,7 +2818,9 @@ class DekReuenManager extends BaseModule {
                 dandyWalker: document.getElementById('dandyWalker').value || null,
                 schildklier: document.getElementById('thyroid').value || null,
                 schildklierverklaring: document.getElementById('thyroidExplanation')?.value || null,
-                land: document.getElementById('country').value || null
+                land: document.getElementById('country').value || null,
+                updatedat: new Date().toISOString(),
+                bijgewerkt_op: new Date().toISOString()
             };
             
             if (this.editingDekReuId) {

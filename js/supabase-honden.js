@@ -249,6 +249,7 @@ async updateHond(hondData) {
       land: hondData.land || null,
       postcode: hondData.postcode || null,
       opmerkingen: hondData.opmerkingen || null,
+      updatedat: new Date().toISOString(),
       bijgewerkt_op: new Date().toISOString()
     };
     

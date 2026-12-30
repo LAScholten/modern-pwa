@@ -1,6 +1,7 @@
 /**
  * LastUpdates Module - TOONT ALLE HONDEN VAN LAATSTE 7 DAGEN
  * Toont alle honden die in de afgelopen 7 dagen zijn toegevoegd of gewijzigd
+ * Controleert createdat, updatedat EN bijgewerkt_op
  * Geen limiet - toont alles van de afgelopen 7 dagen
  */
 
@@ -34,37 +35,129 @@ const LastUpdatesModule = (function() {
     }
     
     /**
+     * Veilig datum omzetten naar timestamp (ms) of null
+     */
+    function parseTime(dateString) {
+        if (!dateString) return null;
+        const time = new Date(dateString).getTime();
+        return isNaN(time) ? null : time;
+    }
+    
+    /**
+     * Bepaal de meest recente aanmaakdatum van een hond
+     */
+    function getCreatedDate(dog) {
+        const candidates = [dog.createdat, dog.aangemaakt_op]
+            .map(v => ({ raw: v, ms: parseTime(v) }))
+            .filter(item => item.ms !== null);
+        if (candidates.length === 0) return null;
+        candidates.sort((a, b) => a.ms - b.ms);
+        return candidates[0].raw;
+    }
+    
+    /**
+     * Bepaal de meest recente wijzigingsdatum van een hond
+     */
+    function getUpdatedDate(dog) {
+        const candidates = [dog.updatedat, dog.bijgewerkt_op]
+            .map(v => ({ raw: v, ms: parseTime(v) }))
+            .filter(item => item.ms !== null);
+        if (candidates.length === 0) return null;
+        candidates.sort((a, b) => b.ms - a.ms);
+        return candidates[0].raw;
+    }
+    
+    /**
+     * Bepaal de nieuwste activiteitsdatum (aanmaken of wijzigen)
+     */
+    function getLatestActivityDate(dog) {
+        const candidates = [dog.bijgewerkt_op, dog.updatedat, dog.createdat, dog.aangemaakt_op]
+            .map(v => ({ raw: v, ms: parseTime(v) }))
+            .filter(item => item.ms !== null);
+        if (candidates.length === 0) return null;
+        candidates.sort((a, b) => b.ms - a.ms);
+        return candidates[0].raw;
+    }
+    
+    /**
      * Controleer of een datum binnen de laatste X dagen valt
      */
     function isWithinLastDays(dateString, days = 7) {
-        if (!dateString) return false;
+        const ms = parseTime(dateString);
+        if (ms === null) return false;
         
-        const date = new Date(dateString);
-        if (isNaN(date.getTime())) return false;
-        
-        const now = new Date();
-        const diffDays = (now - date) / (1000 * 60 * 60 * 24);
+        const now = Date.now();
+        const diffDays = (now - ms) / (1000 * 60 * 60 * 24);
         
         return diffDays <= days;
+    }
+    
+    /**
+     * Bepaal een unieke sleutel voor een hond
+     */
+    function getDogKey(dog) {
+        if (dog.id !== undefined && dog.id !== null && dog.id !== '') {
+            return `id:${dog.id}`;
+        }
+        return `st:${dog.stamboomnr || dog.naam || Math.random()}`;
     }
     
     /**
      * Escape HTML special characters
      */
     function escapeHtml(text) {
-        if (!text) return '';
+        if (text === null || text === undefined || text === '') return '';
         const div = document.createElement('div');
-        div.textContent = text;
+        div.textContent = String(text);
         return div.innerHTML;
     }
     
     /**
+     * Zorg dat supabase client altijd up-to-date is
+     */
+    function getClient() {
+        if (!supabaseClient && window.supabase) {
+            supabaseClient = window.supabase;
+        }
+        return supabaseClient;
+    }
+    
+    /**
+     * Voer één datum-query uit zonder de hele lijst te breken bij een kolomfout
+     */
+    async function fetchSince(client, column, sinceIso) {
+        const { data, error } = await client
+            .from('honden')
+            .select('*')
+            .gte(column, sinceIso)
+            .order(column, { ascending: false });
+        
+        if (error) {
+            console.warn(`LastUpdatesModule: Fout bij filteren op ${column}:`, error.message || error);
+            return [];
+        }
+        
+        console.log(`LastUpdatesModule: ${data?.length || 0} honden gevonden via ${column}`);
+        return data || [];
+    }
+    
+    /**
      * Haal alle honden op die in de afgelopen 7 dagen zijn toegevoegd of gewijzigd
-     * Gebruikt meerdere queries met filters voor optimale performance
      */
     async function loadLastUpdates() {
         const contentContainer = document.getElementById('lastUpdatesContent');
         if (!contentContainer) return;
+        
+        const client = getClient();
+        if (!client) {
+            contentContainer.innerHTML = `
+                <div class="alert alert-danger text-center">
+                    <i class="bi bi-exclamation-triangle"></i> 
+                    Supabase verbinding niet gevonden.
+                </div>
+            `;
+            return;
+        }
         
         try {
             console.log('LastUpdatesModule: Fetching all dogs from last 7 days...');
@@ -86,66 +179,72 @@ const LastUpdatesModule = (function() {
             
             console.log(`Zoeken naar honden vanaf: ${sevenDaysAgoStr}`);
             
-            // Query 1: Honden die in de afgelopen 7 dagen zijn aangemaakt (createdat)
-            const { data: newDogs, error: error1 } = await supabaseClient
-                .from('honden')
-                .select('*')
-                .gte('createdat', sevenDaysAgoStr)
-                .order('createdat', { ascending: false });
+            // Voer alle queries parallel uit zodat zowel nieuwe als gewijzigde honden
+            // via createdat, updatedat én bijgewerkt_op worden opgehaald
+            const [newDogs, updatedAtDogs, bijgewerktDogs, countResult] = await Promise.all([
+                fetchSince(client, 'createdat', sevenDaysAgoStr),
+                fetchSince(client, 'updatedat', sevenDaysAgoStr),
+                fetchSince(client, 'bijgewerkt_op', sevenDaysAgoStr),
+                client.from('honden').select('*', { count: 'exact', head: true })
+            ]);
             
-            if (error1) console.error('Error fetching new dogs:', error1);
+            if (countResult.error) {
+                console.error('Error getting total count:', countResult.error);
+            }
+            const dbTotalCount = countResult.count;
             
-            // Query 2: Honden die in de afgelopen 7 dagen zijn gewijzigd (updatedat)
-            const { data: updatedDogs, error: error2 } = await supabaseClient
-                .from('honden')
-                .select('*')
-                .gte('updatedat', sevenDaysAgoStr)
-                .order('updatedat', { ascending: false });
-            
-            if (error2) console.error('Error fetching updated dogs:', error2);
-            
-            // Combineer en verwijder duplicaten (gebruik stamboomnr als unieke key)
+            // Combineer en verwijder duplicaten
             const allDogsMap = new Map();
             
-            if (newDogs && newDogs.length > 0) {
-                newDogs.forEach(dog => {
-                    allDogsMap.set(dog.stamboomnr, { ...dog, _reason: 'nieuw' });
-                });
-                console.log(`${newDogs.length} nieuwe honden gevonden (laatste 7 dagen)`);
-            }
-            
-            if (updatedDogs && updatedDogs.length > 0) {
-                updatedDogs.forEach(dog => {
-                    if (allDogsMap.has(dog.stamboomnr)) {
-                        // Bestaande hond, update de reason
-                        allDogsMap.set(dog.stamboomnr, { ...dog, _reason: 'gewijzigd' });
+            const addDogs = (list, source) => {
+                list.forEach(dog => {
+                    const key = getDogKey(dog);
+                    const existing = allDogsMap.get(key);
+                    if (existing) {
+                        existing._sources.add(source);
                     } else {
-                        allDogsMap.set(dog.stamboomnr, { ...dog, _reason: 'gewijzigd' });
+                        allDogsMap.set(key, { ...dog, _sources: new Set([source]) });
                     }
                 });
-                console.log(`${updatedDogs.length} gewijzigde honden gevonden (laatste 7 dagen)`);
-            }
+            };
             
-            // Zet om naar array en sorteer op meest recente datum
-            const allRecentDogs = Array.from(allDogsMap.values());
+            addDogs(newDogs, 'nieuw');
+            addDogs(updatedAtDogs, 'gewijzigd');
+            addDogs(bijgewerktDogs, 'gewijzigd');
             
-            // Sorteer op de meest recente van (updatedat of createdat)
-            allRecentDogs.sort((a, b) => {
-                const dateA = new Date(a.updatedat || a.createdat);
-                const dateB = new Date(b.updatedat || b.createdat);
-                return dateB - dateA;
+            // Zet om naar array en bepaal status + meest recente datum
+            const allRecentDogs = Array.from(allDogsMap.values()).map(dog => {
+                const createdDateRaw = getCreatedDate(dog);
+                const updatedDateRaw = getUpdatedDate(dog);
+                const latestDateRaw = getLatestActivityDate(dog);
+                const createdMs = parseTime(createdDateRaw);
+                const updatedMs = parseTime(updatedDateRaw);
+                
+                const isNew = dog._sources.has('nieuw') || isWithinLastDays(createdDateRaw, 7);
+                // Beschouw een hond als "gewijzigd" wanneer de wijzigingsdatum binnen 7 dagen valt
+                // én (de hond is ouder dan 7 dagen, of hij is meer dan 60 seconden na aanmaken bijgewerkt)
+                const modifiedLater = updatedMs !== null && (createdMs === null || (updatedMs - createdMs) > 60000);
+                const isUpdated = (dog._sources.has('gewijzigd') || isWithinLastDays(updatedDateRaw, 7)) && (!isNew || modifiedLater);
+                
+                return {
+                    ...dog,
+                    _createdDate: createdDateRaw,
+                    _updatedDate: updatedDateRaw,
+                    _latestDate: latestDateRaw,
+                    _latestMs: parseTime(latestDateRaw) || 0,
+                    _isNew: isNew,
+                    _isUpdated: isUpdated
+                };
             });
             
+            // Sorteer op meest recente activiteit (gewijzigd of aangemaakt)
+            allRecentDogs.sort((a, b) => b._latestMs - a._latestMs);
+            
             const totalCount = allRecentDogs.length;
+            const countNew = allRecentDogs.filter(d => d._isNew).length;
+            const countUpdated = allRecentDogs.filter(d => d._isUpdated).length;
             
-            // Haal ook het totale aantal honden in de database op
-            const { count: dbTotalCount, error: countError } = await supabaseClient
-                .from('honden')
-                .select('*', { count: 'exact', head: true });
-            
-            if (countError) console.error('Error getting total count:', countError);
-            
-            console.log(`Totaal ${totalCount} honden gevonden in de afgelopen 7 dagen`);
+            console.log(`Totaal ${totalCount} honden (${countNew} nieuw, ${countUpdated} gewijzigd)`);
             
             if (totalCount === 0) {
                 contentContainer.innerHTML = `
@@ -174,6 +273,7 @@ const LastUpdatesModule = (function() {
                     <div class="alert alert-success">
                         <i class="bi bi-calendar-check"></i> 
                         <strong>Honden van de afgelopen 7 dagen (${totalCount} stuks)</strong>
+                        <br><small>Nieuw: ${countNew} | Gewijzigd: ${countUpdated}</small>
                         <br><small>Periode: ${formatDate(sevenDaysAgoStr)} tot nu</small>
                         <br><small>Totaal in database: ${(dbTotalCount || 0).toLocaleString()} honden</small>
                     </div>
@@ -188,13 +288,14 @@ const LastUpdatesModule = (function() {
             `;
             
             for (const dog of allRecentDogs) {
-                const updateDate = formatDate(dog.updatedat);
-                const createdDate = formatDate(dog.createdat);
-                const isNew = dog._reason === 'nieuw' || isWithinLastDays(dog.createdat, 7);
-                const isUpdated = dog._reason === 'gewijzigd' || (isWithinLastDays(dog.updatedat, 7) && !isNew);
+                const updateDate = formatDate(dog._updatedDate);
+                const createdDate = formatDate(dog._createdDate);
+                const isNew = dog._isNew;
+                const isUpdated = dog._isUpdated;
+                const borderColor = isUpdated && !isNew ? '#ffc107' : (isUpdated && isNew ? '#0d6efd' : '#198754');
                 
                 html += `
-                    <div class="list-group-item list-group-item-action last-update-item" style="border-left: 4px solid ${isNew ? '#198754' : '#ffc107'}; margin-bottom: 8px; border-radius: 8px;">
+                    <div class="list-group-item list-group-item-action last-update-item" style="border-left: 4px solid ${borderColor}; margin-bottom: 8px; border-radius: 8px;">
                         <div class="d-flex justify-content-between align-items-start">
                             <div class="flex-grow-1">
                                 <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
@@ -241,7 +342,7 @@ const LastUpdatesModule = (function() {
                                 ` : ''}
                                 
                                 <div class="mt-3">
-                                    <button class="btn btn-sm btn-outline-info view-dog-details" data-stamboomnr="${escapeHtml(dog.stamboomnr)}" data-id="${dog.id || ''}">
+                                    <button class="btn btn-sm btn-outline-info view-dog-details" data-stamboomnr="${escapeHtml(dog.stamboomnr || '')}" data-id="${dog.id || ''}">
                                         <i class="bi bi-eye"></i> Bekijk alle details
                                     </button>
                                 </div>
@@ -257,7 +358,7 @@ const LastUpdatesModule = (function() {
             html += `
                 <div class="mt-3 d-flex justify-content-between align-items-center">
                     <div class="text-muted small">
-                        <i class="bi bi-database"></i> Totaal ${totalCount} honden in de afgelopen 7 dagen
+                        <i class="bi bi-database"></i> Totaal ${totalCount} honden in de afgelopen 7 dagen (${countNew} nieuw, ${countUpdated} gewijzigd)
                         ${dbTotalCount ? `| ${dbTotalCount.toLocaleString()} honden totaal in database` : ''}
                     </div>
                     <button class="btn btn-sm btn-outline-primary" id="refreshLastUpdatesBtn">
@@ -269,7 +370,7 @@ const LastUpdatesModule = (function() {
             contentContainer.innerHTML = html;
             
             // Voeg event listeners toe aan de detail knoppen
-            document.querySelectorAll('.view-dog-details').forEach(btn => {
+            contentContainer.querySelectorAll('.view-dog-details').forEach(btn => {
                 btn.addEventListener('click', function() {
                     const stamboomnr = this.getAttribute('data-stamboomnr');
                     const id = this.getAttribute('data-id');
@@ -290,7 +391,7 @@ const LastUpdatesModule = (function() {
             contentContainer.innerHTML = `
                 <div class="alert alert-danger text-center">
                     <i class="bi bi-exclamation-triangle"></i> 
-                    Fout bij laden van gegevens: ${error.message}
+                    Fout bij laden van gegevens: ${escapeHtml(error.message)}
                     <br><small>Controleer de console voor meer details.</small>
                     <br><br>
                     <button class="btn btn-sm btn-outline-danger" id="retryLastUpdatesBtn">
@@ -314,13 +415,16 @@ const LastUpdatesModule = (function() {
     async function showDogDetails(stamboomnr, id) {
         if (!stamboomnr && !id) return;
         
+        const client = getClient();
+        if (!client) return;
+        
         try {
-            let query = supabaseClient.from('honden').select('*');
+            let query = client.from('honden').select('*');
             
-            if (stamboomnr) {
+            if (id) {
+                query = query.eq('id', parseInt(id, 10));
+            } else if (stamboomnr) {
                 query = query.eq('stamboomnr', stamboomnr);
-            } else if (id) {
-                query = query.eq('id', parseInt(id));
             }
             
             const { data: dog, error } = await query.single();
@@ -330,6 +434,9 @@ const LastUpdatesModule = (function() {
                 alert('Hond niet gevonden');
                 return;
             }
+            
+            const createdDate = getCreatedDate(dog);
+            const updatedDate = getUpdatedDate(dog);
             
             // Toon een modal met details
             const detailsHtml = `
@@ -348,37 +455,39 @@ const LastUpdatesModule = (function() {
                                     <div class="col-md-6">
                                         <h6 class="border-bottom pb-2">Basis Informatie</h6>
                                         <table class="table table-sm">
-                                            <tr><th style="width: 40%;">ID:</th><td>${dog.id || '-'}</td>
-                                            <tr><th>Stamboomnr:</th><td><strong>${escapeHtml(dog.stamboomnr || '-')}</strong></td>
-                                            <tr><th>Naam:</th><td>${escapeHtml(dog.naam || '-')}</td>
-                                            <tr><th>Kennelnaam:</th><td>${escapeHtml(dog.kennelnaam || '-')}</td>
-                                            <tr><th>Ras:</th><td>${escapeHtml(dog.ras || '-')}</td>
-                                            <tr><th>Vachtkleur:</th><td>${escapeHtml(dog.vachtkleur || '-')}</td>
-                                            <tr><th>Geboortedatum:</th><td>${escapeHtml(dog.geboortedatum || '-')}</td>
-                                            <tr><th>Overlijdensdatum:</th><td>${escapeHtml(dog.overlijdensdatum || '-')}</td>
-                                            <tr><th>Status:</th><td>${escapeHtml(dog.status || '-')}</td>
+                                            <tr><th style="width: 40%;">ID:</th><td>${escapeHtml(dog.id ?? '-')}</td></tr>
+                                            <tr><th>Stamboomnr:</th><td><strong>${escapeHtml(dog.stamboomnr || '-')}</strong></td></tr>
+                                            <tr><th>Naam:</th><td>${escapeHtml(dog.naam || '-')}</td></tr>
+                                            <tr><th>Kennelnaam:</th><td>${escapeHtml(dog.kennelnaam || '-')}</td></tr>
+                                            <tr><th>Ras:</th><td>${escapeHtml(dog.ras || '-')}</td></tr>
+                                            <tr><th>Vachtkleur:</th><td>${escapeHtml(dog.vachtkleur || '-')}</td></tr>
+                                            <tr><th>Geboortedatum:</th><td>${escapeHtml(dog.geboortedatum || '-')}</td></tr>
+                                            <tr><th>Overlijdensdatum:</th><td>${escapeHtml(dog.overlijdensdatum || '-')}</td></tr>
+                                            <tr><th>Status:</th><td>${escapeHtml(dog.status || '-')}</td></tr>
                                         </table>
                                     </div>
                                     <div class="col-md-6">
                                         <h6 class="border-bottom pb-2">Afstamming</h6>
                                         <table class="table table-sm">
-                                            <tr><th style="width: 40%;">Vader:</th><td>${escapeHtml(dog.vader || '-')}</td>
-                                            <tr><th>Vader Stamboomnr:</th><td>${escapeHtml(dog.vader_stamboomnr || '-')}</td>
-                                            <tr><th>Moeder:</th><td>${escapeHtml(dog.moeder || '-')}</td>
-                                            <tr><th>Moeder Stamboomnr:</th><td>${escapeHtml(dog.moeder_stamboomnr || '-')}</td>
+                                            <tr><th style="width: 40%;">Vader:</th><td>${escapeHtml(dog.vader || '-')}</td></tr>
+                                            <tr><th>Vader Stamboomnr:</th><td>${escapeHtml(dog.vader_stamboomnr || '-')}</td></tr>
+                                            <tr><th>Moeder:</th><td>${escapeHtml(dog.moeder || '-')}</td></tr>
+                                            <tr><th>Moeder Stamboomnr:</th><td>${escapeHtml(dog.moeder_stamboomnr || '-')}</td></tr>
                                         </table>
                                         
                                         <h6 class="border-bottom pb-2 mt-3">Gezondheid</h6>
                                         <table class="table table-sm">
-                                            <tr><th style="width: 40%;">Heupdysplasie (HD):</th><td>${escapeHtml(dog.heupdysplasie || '-')}</td>
-                                            <tr><th>Elleboogdysplasie (ED):</th><td>${escapeHtml(dog.elleboogdysplasie || '-')}</td>
-                                            <tr><th>Patella:</th><td>${escapeHtml(dog.patella || '-')}</td>
-                                            <tr><th>Ogen:</th><td>${escapeHtml(dog.ogen || '-')}</td>
-                                            <tr><th>Ogenverklaring:</th><td>${escapeHtml(dog.ogenverklaring || '-')}</td>
-                                            <tr><th>Dandy Walker:</th><td>${escapeHtml(dog.dandywalker || '-')}</td>
-                                            <tr><th>Schildklier:</th><td>${escapeHtml(dog.schildklier || '-')}</td>
-                                            <tr><th>Schildklierverklaring:</th><td>${escapeHtml(dog.schildklierverklaring || '-')}</td>
-                                            <tr><th>LUW:</th><td>${escapeHtml(dog.LUW || '-')}</td>
+                                            <tr><th style="width: 40%;">Heupdysplasie (HD):</th><td>${escapeHtml(dog.heupdysplasie || '-')}</td></tr>
+                                            <tr><th>Elleboogdysplasie (ED):</th><td>${escapeHtml(dog.elleboogdysplasie || '-')}</td></tr>
+                                            <tr><th>Patella:</th><td>${escapeHtml(dog.patella || '-')}</td></tr>
+                                            <tr><th>Ogen:</th><td>${escapeHtml(dog.ogen || '-')}</td></tr>
+                                            <tr><th>Ogenverklaring:</th><td>${escapeHtml(dog.ogenverklaring || '-')}</td></tr>
+                                            <tr><th>Dandy Walker:</th><td>${escapeHtml(dog.dandyWalker || dog.dandywalker || '-')}</td></tr>
+                                            <tr><th>Schildklier:</th><td>${escapeHtml(dog.schildklier || '-')}</td></tr>
+                                            <tr><th>Schildklierverklaring:</th><td>${escapeHtml(dog.schildklierverklaring || '-')}</td></tr>
+                                            <tr><th>LUW:</th><td>${escapeHtml(dog.LUW || dog.luw || '-')}</td></tr>
+                                            <tr><th>Hypercholestrolmia (HC):</th><td>${escapeHtml(dog.HC || dog.hc || '-')}</td></tr>
+                                            <tr><th>Polioencephalopathy-PE (PE):</th><td>${escapeHtml(dog.PE || dog.pe || '-')}</td></tr>
                                         </table>
                                     </div>
                                 </div>
@@ -387,11 +496,11 @@ const LastUpdatesModule = (function() {
                                     <div class="col-12">
                                         <h6 class="border-bottom pb-2">Overige Informatie</h6>
                                         <table class="table table-sm">
-                                            <tr><th style="width: 20%;">Land:</th><td>${escapeHtml(dog.land || '-')}</td>
-                                            <tr><th>Postcode:</th><td>${escapeHtml(dog.postcode || '-')}</td>
-                                            <tr><th>Aangemaakt op:</th><td>${formatDate(dog.createdat)}</td>
-                                            <tr><th>Laatst bijgewerkt:</th><td>${formatDate(dog.updatedat)}</td>
-                                            <tr><th>Toegevoegd door:</th><td>${escapeHtml(dog.toegevoegd_door || '-')}</td>
+                                            <tr><th style="width: 20%;">Land:</th><td>${escapeHtml(dog.land || '-')}</td></tr>
+                                            <tr><th>Postcode:</th><td>${escapeHtml(dog.postcode || '-')}</td></tr>
+                                            <tr><th>Aangemaakt op:</th><td>${formatDate(createdDate)}</td></tr>
+                                            <tr><th>Laatst bijgewerkt:</th><td>${formatDate(updatedDate)}</td></tr>
+                                            <tr><th>Toegevoegd door:</th><td>${escapeHtml(dog.toegevoegd_door || '-')}</td></tr>
                                         </table>
                                         
                                         <h6 class="border-bottom pb-2">Opmerkingen</h6>
