@@ -13,6 +13,7 @@
  * **LUW/LTV TOEGEVOEGD** - Nieuw gezondheidsveld LÜW/LTV toegevoegd aan detailpopup (tussen Dandy Walker en Schildklier)
  * **UITROEPTEKEN TOEGEVOEGD** - Rood uitroepteken in cards voor honden met opmerkingen of privé-informatie (zoals StamboomManager)
  * **NIEUW** - COI 6 Gen / COI Alle Gen / AVK 6 Gen afgestemd op COICalculator V12.0 en HC (Hypercholestrolmia) & PE (Polioencephalopathy-PE) toegevoegd (verborgen indien onbekend)
+ * **POPUP OVERZICHT** - Toekomstige pup popup heeft nu een liggend desktop/laptop overzicht (3x3 kaarten) met LÜW/LTV, HC, PE, Dandy Walker drager/lijder en Schildklier Tgaa negatief/positief (scrollbaar op mobiel)
  */
 
 class ReuTeefStamboom {
@@ -952,48 +953,150 @@ class ReuTeefStamboom {
         }
     }
     
+    escapeHtml(value) {
+        if (value === null || value === undefined) return '';
+        return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+    
+    getHealthAnalysisGroups() {
+        const tf = this.translateWithFallback.bind(this);
+        const unknownLabel = tf('unknown', 'Onbekend', 'Unknown', 'Unbekannt');
+        
+        return [
+            {
+                id: 'hd',
+                title: tf('hipDysplasia', 'Heupdysplasie', 'Hip Dysplasia', 'Hüftdysplasie'),
+                shortTitle: 'HD',
+                accent: '#dc3545',
+                items: [
+                    { key: 'hd_a', label: tf('hdA', 'HD A', 'HD A', 'HD A'), tone: 'good' },
+                    { key: 'hd_b', label: tf('hdB', 'HD B', 'HD B', 'HD B'), tone: 'warn' },
+                    { key: 'hd_c', label: tf('hdC', 'HD C', 'HD C', 'HD C'), tone: 'warn' },
+                    { key: 'hd_d', label: tf('hdD', 'HD D', 'HD D', 'HD D'), tone: 'bad' },
+                    { key: 'hd_e', label: tf('hdE', 'HD E', 'HD E', 'HD E'), tone: 'bad' },
+                    { key: 'hd_unknown', label: unknownLabel, tone: 'unknown' }
+                ]
+            },
+            {
+                id: 'ed',
+                title: tf('elbowDysplasia', 'Elleboogdysplasie', 'Elbow Dysplasia', 'Ellbogendysplasie'),
+                shortTitle: 'ED',
+                accent: '#fd7e14',
+                items: [
+                    { key: 'ed_0', label: tf('ed0', 'ED 0', 'ED 0', 'ED 0'), tone: 'good' },
+                    { key: 'ed_1', label: tf('ed1', 'ED 1', 'ED 1', 'ED 1'), tone: 'warn' },
+                    { key: 'ed_2', label: tf('ed2', 'ED 2', 'ED 2', 'ED 2'), tone: 'bad' },
+                    { key: 'ed_3', label: tf('ed3', 'ED 3', 'ED 3', 'ED 3'), tone: 'bad' },
+                    { key: 'ed_unknown', label: unknownLabel, tone: 'unknown' }
+                ]
+            },
+            {
+                id: 'pl',
+                title: tf('patellaLuxation', 'Patella Luxatie', 'Patella Luxation', 'Patella Luxation'),
+                shortTitle: 'PL',
+                accent: '#6f42c1',
+                items: [
+                    { key: 'pl_0', label: tf('pl0', 'PL 0', 'PL 0', 'PL 0'), tone: 'good' },
+                    { key: 'pl_1', label: tf('pl1', 'PL 1', 'PL 1', 'PL 1'), tone: 'warn' },
+                    { key: 'pl_2', label: tf('pl2', 'PL 2', 'PL 2', 'PL 2'), tone: 'bad' },
+                    { key: 'pl_3', label: tf('pl3', 'PL 3', 'PL 3', 'PL 3'), tone: 'bad' },
+                    { key: 'pl_unknown', label: unknownLabel, tone: 'unknown' }
+                ]
+            },
+            {
+                id: 'eyes',
+                title: tf('eyes', 'Ogen', 'Eyes', 'Augen'),
+                shortTitle: tf('eyes', 'Ogen', 'Eyes', 'Augen'),
+                accent: '#20c997',
+                items: [
+                    { key: 'eyes_free', label: tf('eyesFreeShort', 'Vrij', 'Free', 'Frei'), tone: 'good' },
+                    { key: 'eyes_dist', label: tf('eyesDistShort', 'Distichiasis', 'Distichiasis', 'Distichiasis'), tone: 'warn' },
+                    { key: 'eyes_other', label: tf('eyesOtherShort', 'Overig', 'Other', 'Sonstige'), tone: 'bad' },
+                    { key: 'eyes_unknown', label: unknownLabel, tone: 'unknown' }
+                ]
+            },
+            {
+                id: 'dwlm',
+                title: tf('dandyWalkerShort', 'Dandy Walker (DWLM)', 'Dandy Walker (DWLM)', 'Dandy Walker (DWLM)'),
+                shortTitle: 'DWLM',
+                accent: '#6610f2',
+                items: [
+                    { key: 'dwlm_dna_free', label: tf('dwlmDnaFreeShort', 'Vrij (DNA)', 'Free (DNA)', 'Frei (DNA)'), tone: 'good' },
+                    { key: 'dwlm_parents_free', label: tf('dwlmParentsFreeShort', 'Vrij (ouders)', 'Free (parents)', 'Frei (Eltern)'), tone: 'good' },
+                    { key: 'dwlm_carrier', label: tf('dwlmCarrier', 'Drager', 'Carrier', 'Träger'), tone: 'warn' },
+                    { key: 'dwlm_affected', label: tf('dwlmAffected', 'Lijder', 'Affected', 'Betroffen'), tone: 'bad' },
+                    { key: 'dwlm_unknown', label: unknownLabel, tone: 'unknown' }
+                ]
+            },
+            {
+                id: 'thyroid',
+                title: tf('thyroid', 'Schildklier', 'Thyroid', 'Schilddrüse'),
+                shortTitle: tf('thyroid', 'Schildklier', 'Thyroid', 'Schilddrüse'),
+                accent: '#e83e8c',
+                items: [
+                    { key: 'thyroid_negative', label: tf('thyroidNegative', 'Tgaa negatief', 'Tgaa negative', 'Tgaa negativ'), tone: 'good' },
+                    { key: 'thyroid_positive', label: tf('thyroidPositive', 'Tgaa positief', 'Tgaa positive', 'Tgaa positiv'), tone: 'bad' },
+                    { key: 'thyroid_other', label: tf('thyroidOther', 'Overig / getest', 'Other / tested', 'Sonstige / getestet'), tone: 'warn', hideIfZero: true },
+                    { key: 'thyroid_unknown', label: unknownLabel, tone: 'unknown' }
+                ]
+            },
+            {
+                id: 'luw',
+                title: tf('luw', 'LÜW / LTV', 'LÜW / LTV', 'LÜW / LTV'),
+                shortTitle: 'LÜW/LTV',
+                accent: '#17a2b8',
+                items: [
+                    { key: 'luw_0', label: tf('luw0', 'LÜW 0', 'LÜW 0', 'LÜW 0'), tone: 'good' },
+                    { key: 'luw_1', label: tf('luw1', 'LÜW 1', 'LÜW 1', 'LÜW 1'), tone: 'warn' },
+                    { key: 'luw_2', label: tf('luw2', 'LÜW 2', 'LÜW 2', 'LÜW 2'), tone: 'bad' },
+                    { key: 'luw_3', label: tf('luw3', 'LÜW 3', 'LÜW 3', 'LÜW 3'), tone: 'bad' },
+                    { key: 'luw_other', label: tf('luwOther', 'Overig', 'Other', 'Sonstige'), tone: 'warn', hideIfZero: true },
+                    { key: 'luw_unknown', label: unknownLabel, tone: 'unknown' }
+                ]
+            },
+            {
+                id: 'hc',
+                title: tf('hypercholestrolmia', 'Hypercholestrolmia', 'Hypercholestrolmia', 'Hypercholestrolmia'),
+                shortTitle: 'HC',
+                accent: '#0d6efd',
+                items: [
+                    { key: 'hc_free', label: tf('hcFree', 'Vrij', 'Clear', 'Frei'), tone: 'good' },
+                    { key: 'hc_carrier', label: tf('hcCarrier', 'Drager', 'Carrier', 'Träger'), tone: 'warn' },
+                    { key: 'hc_affected', label: tf('hcAffected', 'Lijder', 'Affected', 'Betroffen'), tone: 'bad' },
+                    { key: 'hc_unknown', label: unknownLabel, tone: 'unknown' }
+                ]
+            },
+            {
+                id: 'pe',
+                title: tf('polioencephalopathyPE', 'Polioencephalopathy-PE', 'Polioencephalopathy-PE', 'Polioencephalopathy-PE'),
+                shortTitle: 'PE',
+                accent: '#6610f2',
+                items: [
+                    { key: 'pe_free', label: tf('peFree', 'Vrij', 'Clear', 'Frei'), tone: 'good' },
+                    { key: 'pe_carrier', label: tf('peCarrier', 'Drager', 'Carrier', 'Träger'), tone: 'warn' },
+                    { key: 'pe_affected', label: tf('peAffected', 'Lijder', 'Affected', 'Betroffen'), tone: 'bad' },
+                    { key: 'pe_unknown', label: unknownLabel, tone: 'unknown' }
+                ]
+            }
+        ];
+    }
+    
     async analyzeHealthInLine(futurePuppy, selectedTeef, selectedReu) {
         const analysis = {
             motherLine: { total: 0, counts: {} },
             fatherLine: { total: 0, counts: {} }
         };
         
-        const healthItems = [
-            { key: 'hd_a', label: this.t('hdA') },
-            { key: 'hd_b', label: this.t('hdB') },
-            { key: 'hd_c', label: this.t('hdC') },
-            { key: 'hd_d', label: this.t('hdD') },
-            { key: 'hd_e', label: this.t('hdE') },
-            { key: 'hd_unknown', label: this.t('hdUnknown') },
-            
-            { key: 'ed_0', label: this.t('ed0') },
-            { key: 'ed_1', label: this.t('ed1') },
-            { key: 'ed_2', label: this.t('ed2') },
-            { key: 'ed_3', label: this.t('ed3') },
-            { key: 'ed_unknown', label: this.t('edUnknown') },
-            
-            { key: 'pl_0', label: this.t('pl0') },
-            { key: 'pl_1', label: this.t('pl1') },
-            { key: 'pl_2', label: this.t('pl2') },
-            { key: 'pl_3', label: this.t('pl3') },
-            { key: 'pl_unknown', label: this.t('plUnknown') },
-            
-            { key: 'eyes_free', label: this.t('eyesFree') },
-            { key: 'eyes_dist', label: this.t('eyesDist') },
-            { key: 'eyes_other', label: this.t('eyesOther') },
-            { key: 'eyes_unknown', label: this.t('eyesUnknown') },
-            
-            { key: 'dwlm_dna_free', label: this.t('dwlmDnaFree') },
-            { key: 'dwlm_parents_free', label: this.t('dwlmParentsFree') },
-            { key: 'dwlm_unknown', label: this.t('dwlmUnknown') },
-            
-            { key: 'thyroid_tested', label: this.t('thyroidTested') },
-            { key: 'thyroid_unknown', label: this.t('thyroidUnknown') }
-        ];
-        
-        healthItems.forEach(item => {
-            analysis.motherLine.counts[item.key] = 0;
-            analysis.fatherLine.counts[item.key] = 0;
+        this.getHealthAnalysisGroups().forEach(group => {
+            group.items.forEach(item => {
+                analysis.motherLine.counts[item.key] = 0;
+                analysis.fatherLine.counts[item.key] = 0;
+            });
         });
         
         const motherAncestors = await this.collectAncestorsFromParent(selectedTeef, 6);
@@ -1022,16 +1125,14 @@ class ReuTeefStamboom {
         while (queue.length > 0) {
             const { dog: currentDog, generation } = queue.shift();
             
-            if (!currentDog || visited.has(currentDog.id) || generation > generations) {
+            if (!currentDog || currentDog.id === undefined || currentDog.id === null || visited.has(currentDog.id) || generation > generations) {
                 continue;
             }
             
             visited.add(currentDog.id);
             
-            let fullDog = currentDog;
-            if (!currentDog.heupdysplasie && currentDog.heupdysplasie === undefined) {
-                fullDog = this.getDogById(currentDog.id) || currentDog;
-            }
+            const cachedFullDog = this.getDogById(currentDog.id);
+            const fullDog = cachedFullDog ? { ...currentDog, ...cachedFullDog } : currentDog;
             
             ancestors.push(fullDog);
             
@@ -1058,98 +1159,121 @@ class ReuTeefStamboom {
     }
     
     updateHealthCounts(counts, ancestor) {
-        if (ancestor.heupdysplasie) {
-            const hdKey = this.getHDKey(ancestor.heupdysplasie);
-            if (hdKey) {
-                counts[hdKey]++;
-            }
-        } else {
-            counts['hd_unknown']++;
-        }
+        const inc = (key) => {
+            counts[key] = (counts[key] || 0) + 1;
+        };
         
-        if (ancestor.elleboogdysplasie) {
-            const edKey = this.getEDKey(ancestor.elleboogdysplasie);
-            if (edKey) {
-                counts[edKey]++;
-            }
-        } else {
-            counts['ed_unknown']++;
-        }
-        
-        if (ancestor.patella) {
-            const plKey = this.getPLKey(ancestor.patella);
-            if (plKey) {
-                counts[plKey]++;
-            }
-        } else {
-            counts['pl_unknown']++;
-        }
-        
-        if (ancestor.ogen) {
-            const eyesKey = this.getEyesKey(ancestor.ogen);
-            if (eyesKey) {
-                counts[eyesKey]++;
-            }
-        } else {
-            counts['eyes_unknown']++;
-        }
-        
-        if (ancestor.dandyWalker) {
-            const dwlmKey = this.getDWLMKey(ancestor.dandyWalker);
-            if (dwlmKey) {
-                counts[dwlmKey]++;
-            }
-        } else {
-            counts['dwlm_unknown']++;
-        }
-        
-        if (ancestor.schildklier) {
-            counts['thyroid_tested']++;
-        } else {
-            counts['thyroid_unknown']++;
-        }
+        inc(this.getHDKey(ancestor.heupdysplasie) || 'hd_unknown');
+        inc(this.getEDKey(ancestor.elleboogdysplasie) || 'ed_unknown');
+        inc(this.getPLKey(ancestor.patella) || 'pl_unknown');
+        inc(this.getEyesKey(ancestor.ogen) || 'eyes_unknown');
+        inc(this.getDWLMKey(ancestor.dandyWalker !== undefined && ancestor.dandyWalker !== null ? ancestor.dandyWalker : ancestor.dandywalker) || 'dwlm_unknown');
+        inc(this.getThyroidKey(ancestor.schildklier) || 'thyroid_unknown');
+        inc(this.getLUWKey(ancestor.LUW !== undefined && ancestor.LUW !== null ? ancestor.LUW : ancestor.luw) || 'luw_unknown');
+        inc(this.getHcPeKey(ancestor.HC !== undefined && ancestor.HC !== null ? ancestor.HC : ancestor.hc, 'hc') || 'hc_unknown');
+        inc(this.getHcPeKey(ancestor.PE !== undefined && ancestor.PE !== null ? ancestor.PE : ancestor.pe, 'pe') || 'pe_unknown');
+    }
+    
+    isUnknownHealthText(normalized) {
+        return !normalized || normalized === 'onbekend' || normalized === 'unknown' || normalized === 'unbekannt' || normalized === '-';
     }
     
     getHDKey(hdValue) {
-        const hd = (hdValue || '').toLowerCase().trim();
-        if (hd.includes('a')) return 'hd_a';
-        if (hd.includes('b')) return 'hd_b';
-        if (hd.includes('c')) return 'hd_c';
-        if (hd.includes('d')) return 'hd_d';
-        if (hd.includes('e')) return 'hd_e';
-        return null;
+        if (hdValue === null || hdValue === undefined) return 'hd_unknown';
+        const hd = String(hdValue).toLowerCase().trim();
+        if (this.isUnknownHealthText(hd)) return 'hd_unknown';
+        const gradeText = hd.replace(/^hd[\s\-_:]*/i, '').trim();
+        const exactMatch = gradeText.match(/^([a-e])(?:\b|[\s\-_(]|$)/);
+        if (exactMatch) return `hd_${exactMatch[1]}`;
+        const wordMatch = gradeText.match(/\b([a-e])\b/);
+        if (wordMatch) return `hd_${wordMatch[1]}`;
+        if (gradeText.includes('e')) return 'hd_e';
+        if (gradeText.includes('d')) return 'hd_d';
+        if (gradeText.includes('c')) return 'hd_c';
+        if (gradeText.includes('b')) return 'hd_b';
+        if (gradeText.includes('a')) return 'hd_a';
+        return 'hd_unknown';
     }
     
     getEDKey(edValue) {
-        const ed = (edValue || '').toLowerCase().trim();
+        if (edValue === null || edValue === undefined) return 'ed_unknown';
+        const ed = String(edValue).toLowerCase().trim();
+        if (this.isUnknownHealthText(ed)) return 'ed_unknown';
         if (ed.includes('0')) return 'ed_0';
         if (ed.includes('1')) return 'ed_1';
         if (ed.includes('2')) return 'ed_2';
         if (ed.includes('3')) return 'ed_3';
-        return null;
+        return 'ed_unknown';
     }
     
     getPLKey(plValue) {
-        const pl = (plValue || '').toLowerCase().trim();
+        if (plValue === null || plValue === undefined) return 'pl_unknown';
+        const pl = String(plValue).toLowerCase().trim();
+        if (this.isUnknownHealthText(pl)) return 'pl_unknown';
         if (pl.includes('0')) return 'pl_0';
         if (pl.includes('1')) return 'pl_1';
         if (pl.includes('2')) return 'pl_2';
         if (pl.includes('3')) return 'pl_3';
-        return null;
+        return 'pl_unknown';
     }
     
     getEyesKey(eyesValue) {
-        const eyes = (eyesValue || '').toLowerCase().trim();
-        if (eyes.includes('vrij') || eyes.includes('free')) return 'eyes_free';
+        if (eyesValue === null || eyesValue === undefined) return 'eyes_unknown';
+        const eyes = String(eyesValue).toLowerCase().trim();
+        if (this.isUnknownHealthText(eyes)) return 'eyes_unknown';
+        if (eyes.includes('vrij') || eyes.includes('free') || eyes.includes('frei')) return 'eyes_free';
         if (eyes.includes('dist')) return 'eyes_dist';
         return 'eyes_other';
     }
     
     getDWLMKey(dwlmValue) {
-        const dwlm = (dwlmValue || '').toLowerCase().trim();
+        if (dwlmValue === null || dwlmValue === undefined) return 'dwlm_unknown';
+        const dwlm = String(dwlmValue).toLowerCase().trim();
+        if (this.isUnknownHealthText(dwlm)) return 'dwlm_unknown';
         if (dwlm.includes('dna')) return 'dwlm_dna_free';
-        if (dwlm.includes('ouders') || dwlm.includes('parents')) return 'dwlm_parents_free';
-        return null;
+        if (dwlm.includes('ouders') || dwlm.includes('parents') || dwlm.includes('eltern')) return 'dwlm_parents_free';
+        if (dwlm.includes('drager') || dwlm.includes('carrier') || dwlm.includes('träger') || dwlm.includes('traeger')) return 'dwlm_carrier';
+        if (dwlm.includes('lijder') || dwlm.includes('affected') || dwlm.includes('betroffen')) return 'dwlm_affected';
+        return 'dwlm_unknown';
+    }
+    
+    getThyroidKey(thyroidValue) {
+        if (thyroidValue === null || thyroidValue === undefined) return 'thyroid_unknown';
+        const thyroid = String(thyroidValue).toLowerCase().trim();
+        if (this.isUnknownHealthText(thyroid)) return 'thyroid_unknown';
+        if (thyroid.includes('neg')) return 'thyroid_negative';
+        if (thyroid.includes('pos')) return 'thyroid_positive';
+        return 'thyroid_other';
+    }
+    
+    getLUWKey(luwValue) {
+        if (luwValue === null || luwValue === undefined) return 'luw_unknown';
+        const luw = String(luwValue).toLowerCase().trim();
+        if (this.isUnknownHealthText(luw)) return 'luw_unknown';
+        if (luw === '0' || luw === 'luw 0' || luw === 'lüw 0' || luw === 'ltv 0' || luw.includes('vrij') || luw.includes('free') || luw.includes('frei')) return 'luw_0';
+        if (luw === '1' || luw === 'luw 1' || luw === 'lüw 1' || luw === 'ltv 1') return 'luw_1';
+        if (luw === '2' || luw === 'luw 2' || luw === 'lüw 2' || luw === 'ltv 2') return 'luw_2';
+        if (luw === '3' || luw === 'luw 3' || luw === 'lüw 3' || luw === 'ltv 3') return 'luw_3';
+        const match = luw.match(/\b([0-3])\b/);
+        if (match) return `luw_${match[1]}`;
+        return 'luw_other';
+    }
+    
+    getHcPeKey(value, prefix) {
+        const unknownKey = `${prefix}_unknown`;
+        if (value === null || value === undefined) return unknownKey;
+        const normalized = String(value).toLowerCase().trim();
+        if (this.isUnknownHealthText(normalized)) return unknownKey;
+        if (normalized.includes('vrij') || normalized.includes('clear') || normalized.includes('free') || normalized.includes('frei')) {
+            return `${prefix}_free`;
+        }
+        if (normalized.includes('drager') || normalized.includes('carrier') || normalized.includes('träger') || normalized.includes('traeger')) {
+            return `${prefix}_carrier`;
+        }
+        if (normalized.includes('lijder') || normalized.includes('affected') || normalized.includes('betroffen')) {
+            return `${prefix}_affected`;
+        }
+        return unknownKey;
     }
     
     /**
@@ -2081,6 +2205,369 @@ class ReuTeefStamboom {
                     box-shadow: 0 8px 30px rgba(0,0,0,0.3);
                     width: calc(100% - 20px);
                     margin: 10px;
+                }
+                
+                /* LANDSCAPE OVERZICHT VOOR TOEKOMSTIGE PUP POPUP */
+                .rtc-pedigree-popup-container.rtc-future-puppy-popup-container {
+                    max-width: 420px;
+                    max-height: 88vh;
+                    display: flex;
+                    flex-direction: column;
+                    overflow: hidden;
+                }
+                
+                .rtc-future-puppy-popup {
+                    display: flex;
+                    flex-direction: column;
+                    height: 100%;
+                    max-height: inherit;
+                }
+                
+                .rtc-future-puppy-header {
+                    background: linear-gradient(135deg, #198754 0%, #157347 100%);
+                    padding: 10px 16px;
+                    flex-shrink: 0;
+                }
+                
+                .rtc-future-puppy-title-wrap {
+                    display: flex;
+                    flex-direction: column;
+                    min-width: 0;
+                    flex: 1;
+                }
+                
+                .rtc-future-puppy-subtitle {
+                    font-size: 0.78rem;
+                    color: rgba(255, 255, 255, 0.88);
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    margin-top: 1px;
+                }
+                
+                .rtc-future-puppy-body {
+                    padding: 12px;
+                    overflow-y: auto;
+                    flex: 1;
+                    min-height: 0;
+                }
+                
+                .rtc-future-puppy-top-strip {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+                    margin-bottom: 10px;
+                }
+                
+                .rtc-fp-kpi-group {
+                    display: grid;
+                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                    gap: 8px;
+                }
+                
+                .rtc-fp-kpi-box {
+                    background: #f8f9fa;
+                    border: 1px solid #dee2e6;
+                    border-radius: 8px;
+                    padding: 6px 8px;
+                    text-align: center;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                    min-width: 0;
+                }
+                
+                .rtc-fp-kpi-label {
+                    font-size: 0.68rem;
+                    font-weight: 600;
+                    color: #6c757d;
+                    line-height: 1.15;
+                    margin-bottom: 2px;
+                }
+                
+                .rtc-fp-kpi-value {
+                    font-size: 0.98rem;
+                    font-weight: 700;
+                    color: #212529;
+                    line-height: 1.2;
+                }
+                
+                .rtc-fp-summary-box {
+                    background: #eef6ff;
+                    border: 1px solid #cfe2ff;
+                    border-radius: 8px;
+                    padding: 6px 10px;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                    gap: 2px;
+                    min-width: 0;
+                    font-size: 0.78rem;
+                    color: #084298;
+                }
+                
+                .rtc-fp-summary-title {
+                    font-weight: 700;
+                    display: flex;
+                    align-items: center;
+                    gap: 5px;
+                    line-height: 1.2;
+                }
+                
+                .rtc-fp-summary-meta {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 8px;
+                    font-size: 0.74rem;
+                    color: #1f4f82;
+                }
+                
+                .rtc-fp-section-bar {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    gap: 8px;
+                    margin-bottom: 8px;
+                    padding-bottom: 4px;
+                    border-bottom: 2px solid #e9ecef;
+                    flex-wrap: wrap;
+                }
+                
+                .rtc-fp-section-title {
+                    margin: 0;
+                    font-size: 0.92rem;
+                    font-weight: 700;
+                    color: #343a40;
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                }
+                
+                .rtc-fp-line-legend {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    font-size: 0.73rem;
+                    font-weight: 600;
+                    color: #495057;
+                }
+                
+                .rtc-fp-legend-chip {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 4px;
+                }
+                
+                .rtc-fp-legend-badge {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    min-width: 18px;
+                    height: 18px;
+                    padding: 0 4px;
+                    border-radius: 4px;
+                    font-size: 0.68rem;
+                    font-weight: 700;
+                }
+                
+                .rtc-fp-legend-badge.mother {
+                    background: #fce4ec;
+                    color: #ad1457;
+                }
+                
+                .rtc-fp-legend-badge.father {
+                    background: #e3f2fd;
+                    color: #0d47a1;
+                }
+                
+                .rtc-health-cards-grid {
+                    display: grid;
+                    grid-template-columns: 1fr;
+                    gap: 8px;
+                }
+                
+                .rtc-health-card {
+                    background: #ffffff;
+                    border: 1px solid #dee2e6;
+                    border-top: 3px solid #6c757d;
+                    border-radius: 8px;
+                    overflow: hidden;
+                    display: flex;
+                    flex-direction: column;
+                    min-width: 0;
+                }
+                
+                .rtc-health-card-header {
+                    background: #f8f9fa;
+                    border-bottom: 1px solid #e9ecef;
+                    padding: 4px 8px;
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr) 44px 44px;
+                    align-items: center;
+                    gap: 4px;
+                    font-size: 0.74rem;
+                    font-weight: 700;
+                    color: #212529;
+                }
+                
+                .rtc-health-card-title {
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+                
+                .rtc-health-col-label {
+                    text-align: center;
+                    font-size: 0.68rem;
+                    font-weight: 700;
+                    border-radius: 4px;
+                    padding: 1px 0;
+                }
+                
+                .rtc-health-col-label.mother {
+                    background: #fce4ec;
+                    color: #ad1457;
+                }
+                
+                .rtc-health-col-label.father {
+                    background: #e3f2fd;
+                    color: #0d47a1;
+                }
+                
+                .rtc-health-card-body {
+                    display: flex;
+                    flex-direction: column;
+                }
+                
+                .rtc-health-card-row {
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr) 44px 44px;
+                    align-items: center;
+                    gap: 4px;
+                    padding: 2.5px 8px;
+                    border-bottom: 1px solid #f1f3f5;
+                    font-size: 0.74rem;
+                    line-height: 1.25;
+                }
+                
+                .rtc-health-card-row:last-child {
+                    border-bottom: none;
+                }
+                
+                .rtc-health-card-row.is-unknown {
+                    background: #fafbfc;
+                    color: #6c757d;
+                }
+                
+                .rtc-health-row-label {
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+                
+                .rtc-health-count {
+                    text-align: center;
+                    font-variant-numeric: tabular-nums;
+                    font-weight: 600;
+                    border-radius: 4px;
+                    padding: 1px 4px;
+                    font-size: 0.73rem;
+                    color: #adb5bd;
+                }
+                
+                .rtc-health-count.tone-good {
+                    background: #d1e7dd;
+                    color: #0f5132;
+                }
+                
+                .rtc-health-count.tone-warn {
+                    background: #fff3cd;
+                    color: #664d03;
+                }
+                
+                .rtc-health-count.tone-bad {
+                    background: #f8d7da;
+                    color: #842029;
+                }
+                
+                .rtc-health-count.tone-unknown {
+                    background: #e9ecef;
+                    color: #495057;
+                }
+                
+                .rtc-future-puppy-footer {
+                    padding: 8px 16px;
+                    flex-shrink: 0;
+                    justify-content: space-between;
+                    align-items: center;
+                    gap: 10px;
+                    flex-wrap: wrap;
+                }
+                
+                .rtc-fp-footer-totals {
+                    font-size: 0.76rem;
+                    color: #495057;
+                }
+                
+                .rtc-future-puppy-footer .rtc-popup-close-btn {
+                    min-width: 110px;
+                    padding: 5px 18px;
+                    font-size: 0.88rem;
+                }
+                
+                @media (min-width: 768px) {
+                    .rtc-pedigree-popup-container.rtc-future-puppy-popup-container {
+                        max-width: min(940px, 95vw);
+                        width: min(940px, 95vw);
+                        max-height: 92vh;
+                    }
+                    
+                    .rtc-future-puppy-top-strip {
+                        flex-direction: row;
+                        align-items: stretch;
+                    }
+                    
+                    .rtc-fp-kpi-group {
+                        flex: 0 0 360px;
+                    }
+                    
+                    .rtc-fp-summary-box {
+                        flex: 1;
+                    }
+                    
+                    .rtc-health-cards-grid {
+                        grid-template-columns: repeat(2, minmax(0, 1fr));
+                        gap: 9px;
+                    }
+                }
+                
+                @media (min-width: 1024px) {
+                    .rtc-pedigree-popup-container.rtc-future-puppy-popup-container {
+                        max-width: min(1240px, 96vw);
+                        width: min(1240px, 96vw);
+                        max-height: 94vh;
+                    }
+                    
+                    .rtc-future-puppy-body {
+                        padding: 10px 14px;
+                    }
+                    
+                    .rtc-fp-kpi-group {
+                        flex: 0 0 390px;
+                    }
+                    
+                    .rtc-health-cards-grid {
+                        grid-template-columns: repeat(3, minmax(0, 1fr));
+                        gap: 9px;
+                    }
+                    
+                    .rtc-health-card-header {
+                        padding: 4px 9px;
+                    }
+                    
+                    .rtc-health-card-row {
+                        padding: 2.5px 9px;
+                    }
                 }
                 
                 @keyframes rtc-slideUp {
@@ -3239,6 +3726,9 @@ class ReuTeefStamboom {
             overlay.appendChild(container);
         }
         
+        // Verwijder landscape-klasse van toekomstige pup popup voor reguliere hondendetails
+        container.classList.remove('rtc-future-puppy-popup-container');
+        
         // **NIEUW: Gebruik dezelfde popup HTML als StamboomManager met "Toon stamboom" knop**
         const popupHTML = await this.getDogDetailPopupWithPedigreeButtonHTML(dog, relation);
         container.innerHTML = popupHTML;
@@ -4126,60 +4616,86 @@ class ReuTeefStamboom {
     
     showFuturePuppyPopup(futurePuppy, coiResult, healthAnalysis) {
         const coi6Color = this.getCOIColor(coiResult.coi6Gen);
+        const tf = this.translateWithFallback.bind(this);
+        const esc = this.escapeHtml.bind(this);
+        
+        const reuName = esc(this.selectedReu?.naam || '?');
+        const teefName = esc(this.selectedTeef?.naam || '?');
+        const motherTotal = healthAnalysis?.motherLine?.total || 0;
+        const fatherTotal = healthAnalysis?.fatherLine?.total || 0;
+        
+        const motherLineLabel = tf('motherLine', 'Moederlijn', 'Mother line', 'Mutterlinie');
+        const fatherLineLabel = tf('fatherLine', 'Vaderlijn', 'Father line', 'Vaterlinie');
+        const motherShort = this.currentLang === 'en' ? 'Mo' : 'M';
+        const fatherShort = this.currentLang === 'en' ? 'Fa' : 'V';
+        const totalAncestorsLabel = tf('totalAncestors', 'Totaal voorouders', 'Total ancestors', 'Vorfahren gesamt');
         
         const healthAnalysisHTML = this.generateHealthAnalysisHTML(healthAnalysis);
         
         const popupHTML = `
-            <div class="rtc-dog-detail-popup">
-                <div class="rtc-popup-header">
-                    <h5 class="rtc-popup-title">
-                        <i class="bi bi-stars me-2" style="color: #ffc107;"></i>
-                        ${this.t('futurePuppyName')}
-                    </h5>
-                    <button type="button" class="rtc-btn-close" aria-label="${this.t('close')}"></button>
+            <div class="rtc-dog-detail-popup rtc-future-puppy-popup">
+                <div class="rtc-popup-header rtc-future-puppy-header">
+                    <div class="rtc-future-puppy-title-wrap">
+                        <h5 class="rtc-popup-title">
+                            <i class="bi bi-stars me-2" style="color: #ffc107;"></i>
+                            ${esc(this.t('futurePuppyName'))}
+                        </h5>
+                        <div class="rtc-future-puppy-subtitle">${reuName} × ${teefName}</div>
+                    </div>
+                    <button type="button" class="rtc-btn-close" aria-label="${esc(this.t('close'))}"></button>
                 </div>
-                <div class="rtc-popup-body">
-                    <div class="rtc-info-section mb-4">
-                        <h6><i class="bi bi-calculator me-1"></i> ${this.t('predictedCoi')}</h6>
-                        <div class="rtc-info-grid">
-                            <div class="rtc-three-values-row">
-                                <div class="rtc-value-box">
-                                    <div class="rtc-value-label">${this.t('coi6Gen')}</div>
-                                    <div class="rtc-value-number rtc-coi-value" style="color: ${coi6Color} !important;">${coiResult.coi6Gen || '0.0'}%</div>
-                                </div>
-                                
-                                <div class="rtc-value-box">
-                                    <div class="rtc-value-label">${this.translateWithFallback('coiAllGen', 'COI Alle Gen', 'COI All Gen', 'COI Alle Gen')}</div>
-                                    <div class="rtc-value-number">${coiResult.coiAllGen || '0.000'}%</div>
-                                </div>
-                                
-                                <div class="rtc-value-box"${coiResult.avkTotal > 0 ? ` title="${coiResult.avkUnique}/${coiResult.avkTotal}"` : ''}>
-                                    <div class="rtc-value-label">${this.translateWithFallback('avk6Gen', 'AVK 6 Gen', 'AVK 6 Gen', 'AVK 6 Gen')}</div>
-                                    <div class="rtc-value-number">${coiResult.avk6Gen || '0.00'}%</div>
-                                </div>
+                <div class="rtc-popup-body rtc-future-puppy-body">
+                    <div class="rtc-future-puppy-top-strip">
+                        <div class="rtc-fp-kpi-group">
+                            <div class="rtc-fp-kpi-box">
+                                <div class="rtc-fp-kpi-label">${esc(this.t('coi6Gen'))}</div>
+                                <div class="rtc-fp-kpi-value rtc-coi-value" style="color: ${coi6Color} !important;">${esc(coiResult.coi6Gen || '0.000')}%</div>
+                            </div>
+                            <div class="rtc-fp-kpi-box">
+                                <div class="rtc-fp-kpi-label">${esc(tf('coiAllGen', 'COI Alle Gen', 'COI All Gen', 'COI Alle Gen'))}</div>
+                                <div class="rtc-fp-kpi-value">${esc(coiResult.coiAllGen || '0.000')}%</div>
+                            </div>
+                            <div class="rtc-fp-kpi-box"${coiResult.avkTotal > 0 ? ` title="${esc(coiResult.avkUnique)}/${esc(coiResult.avkTotal)}"` : ''}>
+                                <div class="rtc-fp-kpi-label">${esc(tf('avk6Gen', 'AVK 6 Gen', 'AVK 6 Gen', 'AVK 6 Gen'))}</div>
+                                <div class="rtc-fp-kpi-value">${esc(coiResult.avk6Gen || '0.00')}%</div>
+                            </div>
+                        </div>
+                        <div class="rtc-fp-summary-box">
+                            <div class="rtc-fp-summary-title">
+                                <i class="bi bi-info-circle"></i>
+                                <span>${esc(this.t('predictedPedigree'))}: ${reuName} × ${teefName}</span>
+                            </div>
+                            <div class="rtc-fp-summary-meta">
+                                <span>${esc(totalAncestorsLabel)} (6 gen): <strong>${esc(motherLineLabel)}: ${motherTotal}</strong> · <strong>${esc(fatherLineLabel)}: ${fatherTotal}</strong></span>
                             </div>
                         </div>
                     </div>
                     
-                    <div class="rtc-info-section mb-4">
-                        <h6><i class="bi bi-heart-pulse me-1"></i> ${this.t('healthInLine')}</h6>
-                        ${healthAnalysisHTML}
-                    </div>
-                    
-                    <div class="rtc-info-section mb-2">
-                        <div class="alert alert-info mb-0">
-                            <i class="bi bi-info-circle me-2"></i>
-                            <strong>${this.t('predictedPedigree')}</strong><br>
-                            ${this.t('futurePuppyDescription', { 
-                                reu: this.selectedReu.naam || '?', 
-                                teef: this.selectedTeef.naam || '?' 
-                            })}
+                    <div class="rtc-fp-section-bar">
+                        <h6 class="rtc-fp-section-title">
+                            <i class="bi bi-heart-pulse text-danger"></i>
+                            <span>${esc(this.t('healthInLine'))}</span>
+                        </h6>
+                        <div class="rtc-fp-line-legend">
+                            <span class="rtc-fp-legend-chip">
+                                <span class="rtc-fp-legend-badge mother">${motherShort}</span>
+                                <span>${esc(motherLineLabel)} (${motherTotal})</span>
+                            </span>
+                            <span class="rtc-fp-legend-chip">
+                                <span class="rtc-fp-legend-badge father">${fatherShort}</span>
+                                <span>${esc(fatherLineLabel)} (${fatherTotal})</span>
+                            </span>
                         </div>
                     </div>
+                    
+                    ${healthAnalysisHTML}
                 </div>
-                <div class="rtc-popup-footer">
+                <div class="rtc-popup-footer rtc-future-puppy-footer">
+                    <div class="rtc-fp-footer-totals">
+                        ${esc(totalAncestorsLabel)}: <strong>${esc(motherLineLabel)} ${motherTotal}</strong> · <strong>${esc(fatherLineLabel)} ${fatherTotal}</strong>
+                    </div>
                     <button type="button" class="btn btn-secondary rtc-popup-close-btn">
-                        <i class="bi bi-x-circle me-1"></i> ${this.t('closePopup')}
+                        <i class="bi bi-x-circle me-1"></i> ${esc(this.t('closePopup'))}
                     </button>
                 </div>
             </div>
@@ -4190,7 +4706,8 @@ class ReuTeefStamboom {
         const overlay = document.getElementById('rtcPedigreePopupOverlay');
         const container = document.getElementById('rtcPedigreePopupContainer');
         
-        if (container) {
+        if (container && overlay) {
+            container.classList.add('rtc-future-puppy-popup-container');
             container.innerHTML = popupHTML;
             overlay.style.display = 'flex';
             this.setupIsolatedPopupEventListeners();
@@ -4198,82 +4715,57 @@ class ReuTeefStamboom {
     }
     
     generateHealthAnalysisHTML(analysis) {
-        const t = this.t.bind(this);
+        const tf = this.translateWithFallback.bind(this);
+        const esc = this.escapeHtml.bind(this);
+        const motherCounts = analysis?.motherLine?.counts || {};
+        const fatherCounts = analysis?.fatherLine?.counts || {};
+        const motherLineLabel = tf('motherLine', 'Moederlijn', 'Mother line', 'Mutterlinie');
+        const fatherLineLabel = tf('fatherLine', 'Vaderlijn', 'Father line', 'Vaterlinie');
+        const motherShort = this.currentLang === 'en' ? 'Mo' : 'M';
+        const fatherShort = this.currentLang === 'en' ? 'Fa' : 'V';
         
-        const healthItems = [
-            { key: 'hd_a', label: t('hdA') },
-            { key: 'hd_b', label: t('hdB') },
-            { key: 'hd_c', label: t('hdC') },
-            { key: 'hd_d', label: t('hdD') },
-            { key: 'hd_e', label: t('hdE') },
-            { key: 'hd_unknown', label: t('hdUnknown') },
-            
-            { key: 'ed_0', label: t('ed0') },
-            { key: 'ed_1', label: t('ed1') },
-            { key: 'ed_2', label: t('ed2') },
-            { key: 'ed_3', label: t('ed3') },
-            { key: 'ed_unknown', label: t('edUnknown') },
-            
-            { key: 'pl_0', label: t('pl0') },
-            { key: 'pl_1', label: t('pl1') },
-            { key: 'pl_2', label: t('pl2') },
-            { key: 'pl_3', label: t('pl3') },
-            { key: 'pl_unknown', label: t('plUnknown') },
-            
-            { key: 'eyes_free', label: t('eyesFree') },
-            { key: 'eyes_dist', label: t('eyesDist') },
-            { key: 'eyes_other', label: t('eyesOther') },
-            { key: 'eyes_unknown', label: t('eyesUnknown') },
-            
-            { key: 'dwlm_dna_free', label: t('dwlmDnaFree') },
-            { key: 'dwlm_parents_free', label: t('dwlmParentsFree') },
-            { key: 'dwlm_unknown', label: t('dwlmUnknown') },
-            
-            { key: 'thyroid_tested', label: t('thyroidTested') },
-            { key: 'thyroid_unknown', label: t('thyroidUnknown') }
-        ];
+        const countClass = (count, tone) => {
+            if (!count || count <= 0) return '';
+            if (tone === 'good') return 'tone-good';
+            if (tone === 'warn') return 'tone-warn';
+            if (tone === 'bad') return 'tone-bad';
+            return 'tone-unknown';
+        };
         
-        let tableRows = '';
-        healthItems.forEach(item => {
-            const motherCount = analysis.motherLine.counts[item.key] || 0;
-            const fatherCount = analysis.fatherLine.counts[item.key] || 0;
+        const cardsHTML = this.getHealthAnalysisGroups().map(group => {
+            const rowsHTML = group.items
+                .map(item => {
+                    const motherCount = motherCounts[item.key] || 0;
+                    const fatherCount = fatherCounts[item.key] || 0;
+                    if (item.hideIfZero && motherCount === 0 && fatherCount === 0) {
+                        return '';
+                    }
+                    const isUnknownRow = item.tone === 'unknown';
+                    return `
+                        <div class="rtc-health-card-row${isUnknownRow ? ' is-unknown' : ''}">
+                            <span class="rtc-health-row-label" title="${esc(item.label)}">${esc(item.label)}</span>
+                            <span class="rtc-health-count ${countClass(motherCount, item.tone)}">${motherCount}</span>
+                            <span class="rtc-health-count ${countClass(fatherCount, item.tone)}">${fatherCount}</span>
+                        </div>
+                    `;
+                })
+                .join('');
             
-            const motherClass = motherCount > 0 ? (motherCount > 2 ? 'count-high' : 'count-good') : '';
-            const fatherClass = fatherCount > 0 ? (fatherCount > 2 ? 'count-high' : 'count-good') : '';
-            
-            tableRows += `
-                <tr>
-                    <td class="health-category">${item.label}</td>
-                    <td class="mother-count ${motherClass}">${motherCount}</td>
-                    <td class="father-count ${fatherClass}">${fatherCount}</td>
-                </tr>
+            return `
+                <section class="rtc-health-card" style="border-top-color: ${group.accent};">
+                    <div class="rtc-health-card-header">
+                        <span class="rtc-health-card-title" title="${esc(group.title)}">${esc(group.title)}</span>
+                        <span class="rtc-health-col-label mother" title="${esc(motherLineLabel)}">${motherShort}</span>
+                        <span class="rtc-health-col-label father" title="${esc(fatherLineLabel)}">${fatherShort}</span>
+                    </div>
+                    <div class="rtc-health-card-body">
+                        ${rowsHTML}
+                    </div>
+                </section>
             `;
-        });
+        }).join('');
         
-        tableRows += `
-            <tr style="border-top: 2px solid #dee2e6;">
-                <td class="health-category"><strong>${t('totalAncestors')}:</strong></td>
-                <td class="mother-count"><strong>${analysis.motherLine.total}</strong></td>
-                <td class="father-count"><strong>${analysis.fatherLine.total}</strong></td>
-            </tr>
-        `;
-        
-        return `
-            <div class="mb-3">
-                <table class="health-analysis-table">
-                    <thead>
-                        <tr>
-                            <th>${t('healthCategory')}</th>
-                            <th>${t('motherLine')}</th>
-                            <th>${t('fatherLine')}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${tableRows}
-                    </tbody>
-                </table>
-            </div>
-        `;
+        return `<div class="rtc-health-cards-grid">${cardsHTML}</div>`;
     }
     
     ensurePopupContainer() {
