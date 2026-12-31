@@ -11,6 +11,8 @@ class LitterManager {
         this.lastBreeds = JSON.parse(localStorage.getItem('lastBreeds') || '[]');
         this.allDogs = []; // Voor autocomplete van ouders
         this.currentLitterDogs = []; // Houdt de ingevoerde honden van het huidige nest bij
+        this.editingDogIndex = null; // Index in currentLitterDogs tijdens herstellen/bewerken
+        this.editingDogId = null;    // Database ID van de hond die bewerkt wordt
         this.allKennelNames = []; // Voor autocomplete van kennelnamen
         
         // TomSelect instances
@@ -189,7 +191,26 @@ class LitterManager {
                 healthPE: "PE",
                 healthCoat: "Vachtkleur",
                 healthGender: "Geslacht",
-                typeToSearch: "Typ minimaal 2 letters om te zoeken..."
+                typeToSearch: "Typ minimaal 2 letters om te zoeken...",
+                restoreBtn: "Herstel",
+                saveChanges: "Wijziging opslaan",
+                cancelEdit: "Annuleer bewerken",
+                editingDogBanner: "Je bewerkt nu:",
+                editingBadge: "Wordt bewerkt",
+                existingPhotoNote: "Reeds geüploade foto:",
+                existingPhotoHint: "(kies alleen een nieuw bestand om een nieuwe foto toe te voegen)",
+                summaryKennel: "Kennel",
+                summaryBreed: "Ras",
+                summaryBirthDate: "Geb.",
+                summaryDeathDate: "Overl.",
+                summaryCountry: "Land",
+                summaryZip: "Postcode",
+                summaryEyesNote: "Ogen toelichting",
+                summaryThyroidNote: "Schildklier toelichting",
+                summaryFather: "Vader",
+                summaryMother: "Moeder",
+                summaryPhoto: "Foto",
+                summaryRemarks: "Opmerkingen"
             },
             en: {
                 // Modal titles
@@ -340,7 +361,26 @@ class LitterManager {
                 healthPE: "PE",
                 healthCoat: "Coat Color",
                 healthGender: "Gender",
-                typeToSearch: "Type at least 2 characters to search..."
+                typeToSearch: "Type at least 2 characters to search...",
+                restoreBtn: "Restore / Edit",
+                saveChanges: "Save Changes",
+                cancelEdit: "Cancel editing",
+                editingDogBanner: "Currently editing:",
+                editingBadge: "Editing",
+                existingPhotoNote: "Already uploaded photo:",
+                existingPhotoHint: "(only choose a new file to add another photo)",
+                summaryKennel: "Kennel",
+                summaryBreed: "Breed",
+                summaryBirthDate: "Born",
+                summaryDeathDate: "Died",
+                summaryCountry: "Country",
+                summaryZip: "Zip",
+                summaryEyesNote: "Eyes note",
+                summaryThyroidNote: "Thyroid note",
+                summaryFather: "Father",
+                summaryMother: "Mother",
+                summaryPhoto: "Photo",
+                summaryRemarks: "Remarks"
             },
             de: {
                 // Modal Titel
@@ -491,7 +531,26 @@ class LitterManager {
                 healthPE: "PE",
                 healthCoat: "Fellfarbe",
                 healthGender: "Geschlecht",
-                typeToSearch: "Beginnen Sie mit der Eingabe, um zu suchen"
+                typeToSearch: "Beginnen Sie mit der Eingabe, um zu suchen",
+                restoreBtn: "Bearbeiten",
+                saveChanges: "Änderungen speichern",
+                cancelEdit: "Bearbeitung abbrechen",
+                editingDogBanner: "Sie bearbeiten gerade:",
+                editingBadge: "Wird bearbeitet",
+                existingPhotoNote: "Bereits hochgeladenes Foto:",
+                existingPhotoHint: "(wählen Sie nur eine neue Datei, um ein weiteres Foto hinzuzufügen)",
+                summaryKennel: "Zwinger",
+                summaryBreed: "Rasse",
+                summaryBirthDate: "Geb.",
+                summaryDeathDate: "Gest.",
+                summaryCountry: "Land",
+                summaryZip: "PLZ",
+                summaryEyesNote: "Augen-Info",
+                summaryThyroidNote: "Schilddrüsen-Info",
+                summaryFather: "Vater",
+                summaryMother: "Mutter",
+                summaryPhoto: "Foto",
+                summaryRemarks: "Bemerkungen"
             }
         };
         
@@ -1199,10 +1258,38 @@ class LitterManager {
                 .health-badge.pe { background-color: #f0e8ff; color: #6610f2; border: 1px solid #6610f2; }
                 .health-badge.coat { background-color: #e8f6f3; color: #16a085; border: 1px solid #1abc9c; }
                 .health-badge.gender { background-color: #f4ecf7; color: #8e44ad; border: 1px solid #9b59b6; }
+                .health-badge.meta { background-color: #f1f3f5; color: #495057; border: 1px solid #ced4da; }
+                .health-badge.photo { background-color: #e6fffa; color: #0f766e; border: 1px solid #14b8a6; }
                 
                 .health-badge-label {
                     font-weight: 600;
                     margin-right: 4px;
+                }
+                
+                .dog-item.is-editing {
+                    background-color: #fff8e1;
+                    border: 1px solid #ffc107;
+                    border-radius: 6px;
+                    padding: 10px 12px !important;
+                    margin-bottom: 6px;
+                }
+                
+                .dog-item-remarks {
+                    font-size: 0.85em;
+                    color: #495057;
+                    background-color: #ffffff;
+                    border-left: 3px solid #6c757d;
+                    padding: 4px 8px;
+                    margin-top: 6px;
+                    border-radius: 0 4px 4px 0;
+                    white-space: pre-wrap;
+                }
+                
+                .dog-item-header-actions {
+                    margin-left: auto;
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
                 }
                 
                 #no-dogs-message {
@@ -1469,6 +1556,16 @@ class LitterManager {
                 <div class="form-container" id="nest-container">
                     <div class="container-title">
                         <i class="bi bi-house"></i> ${t('litterDetails')}
+                    </div>
+                    
+                    <div id="editing-dog-banner" class="alert alert-warning d-none py-2 px-3 mb-3 justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                            <i class="bi bi-pencil-square me-1"></i>
+                            <span id="editing-dog-banner-text"></span>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="cancelEditDogBtn">
+                            <i class="bi bi-x-circle me-1"></i>${t('cancelEdit')}
+                        </button>
                     </div>
                     
                     <div class="row">
@@ -1791,7 +1888,17 @@ class LitterManager {
         
         // Reset de lijst met ingevoerde honden wanneer modal wordt geopend
         this.currentLitterDogs = [];
+        this.editingDogIndex = null;
+        this.editingDogId = null;
         this.updateAddedDogsList();
+        
+        const cancelEditBtn = document.getElementById('cancelEditDogBtn');
+        if (cancelEditBtn) {
+            cancelEditBtn.addEventListener('click', () => {
+                this.clearEditMode();
+                this.resetLitterDetails();
+            });
+        }
         
         // Laad honden voor autocomplete
         this.loadAllDogs(false);
@@ -2551,6 +2658,219 @@ class LitterManager {
     }
     
     /**
+     * Formatteer YYYY-MM-DD datum naar DD-MM-YYYY voor weergave
+     */
+    formatDateForSummary(dateString) {
+        if (!dateString) return '';
+        const match = String(dateString).match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (match) {
+            return `${match[3]}-${match[2]}-${match[1]}`;
+        }
+        return String(dateString);
+    }
+    
+    /**
+     * Pas tekst van de opslaan-knoppen aan (opslaan vs. wijziging opslaan)
+     */
+    setSaveButtonText(isEditing) {
+        const label = isEditing ? this.t('saveChanges') : this.t('saveDog');
+        ['saveDogBtn', 'saveDogBtn2', 'saveDogBtn2Mobile'].forEach(id => {
+            const btn = document.getElementById(id);
+            if (btn) btn.textContent = label;
+        });
+    }
+    
+    /**
+     * Sluit bewerkmodus en verberg de waarschuwingsbanner
+     */
+    clearEditMode() {
+        this.editingDogIndex = null;
+        this.editingDogId = null;
+        const banner = document.getElementById('editing-dog-banner');
+        if (banner) {
+            banner.classList.add('d-none');
+            banner.classList.remove('d-flex');
+        }
+        this.setSaveButtonText(false);
+        this.updateAddedDogsList();
+    }
+    
+    /**
+     * Zet een ouder (vader/moeder) veilig terug in TomSelect + hidden inputs
+     */
+    restoreParentSelection(tomSelect, hiddenIdEl, hiddenNameEl, errorEl, parentInfo) {
+        const { id, name, kennelName, pedigree, fullName } = parentInfo;
+        if (!id) return;
+        
+        const numericId = parseInt(id, 10);
+        const existingDog = this.allDogs.find(d => d.id === numericId);
+        const displayNaam = existingDog?.naam || name || fullName || 'Onbekend';
+        const displayKennel = existingDog?.kennelnaam || kennelName || '';
+        const displayStamboom = existingDog?.stamboomnr || pedigree || '-';
+        
+        if (hiddenIdEl) hiddenIdEl.value = String(numericId);
+        if (hiddenNameEl) {
+            hiddenNameEl.value = fullName || (displayNaam + (displayKennel ? ' ' + displayKennel : ''));
+            hiddenNameEl.setAttribute('data-pedigree', displayStamboom === '-' ? '' : displayStamboom);
+        }
+        if (errorEl) errorEl.style.display = 'none';
+        
+        if (tomSelect) {
+            const item = {
+                id: numericId,
+                naam: displayNaam,
+                kennelnaam: displayKennel,
+                stamboomnr: displayStamboom,
+                displayName: `${displayNaam}${displayKennel ? ' (' + displayKennel + ')' : ''}`,
+                displayWithPedigree: `
+                    <div class="d-flex flex-column">
+                        <span class="fw-bold">${this.escapeHtml(displayNaam)}${displayKennel ? ' (' + this.escapeHtml(displayKennel) + ')' : ''}</span>
+                        <small class="text-muted">Stamboeknr: ${this.escapeHtml(displayStamboom)}</small>
+                    </div>
+                `
+            };
+            
+            if (!existingDog) {
+                this.allDogs.push({
+                    id: numericId,
+                    naam: displayNaam,
+                    kennelnaam: displayKennel,
+                    stamboomnr: displayStamboom === '-' ? '' : displayStamboom
+                });
+            }
+            
+            if (typeof tomSelect.addOption === 'function') {
+                if (tomSelect.options && tomSelect.options[numericId]) {
+                    if (typeof tomSelect.updateOption === 'function') {
+                        tomSelect.updateOption(numericId, item);
+                    }
+                } else {
+                    tomSelect.addOption(item);
+                }
+            }
+            if (typeof tomSelect.setValue === 'function') {
+                tomSelect.setValue(String(numericId), true);
+            }
+        }
+    }
+    
+    /**
+     * Zet een eerder opgeslagen hond weer terug in het formulier om te herstellen/bewerken
+     */
+    restoreDogForEdit(index) {
+        const dog = this.currentLitterDogs[index];
+        if (!dog) return;
+        
+        this.editingDogIndex = index;
+        this.editingDogId = dog.id || null;
+        
+        // Ouders herstellen
+        this.restoreParentSelection(
+            this.fatherTomSelect,
+            document.getElementById('vader_id'),
+            document.getElementById('father'),
+            document.getElementById('fatherError'),
+            {
+                id: dog.vader_id,
+                name: dog.vader_naam,
+                kennelName: dog.vader_kennelnaam,
+                pedigree: dog.vader_stamboomnr,
+                fullName: dog.vader
+            }
+        );
+        this.restoreParentSelection(
+            this.motherTomSelect,
+            document.getElementById('moeder_id'),
+            document.getElementById('mother'),
+            document.getElementById('motherError'),
+            {
+                id: dog.moeder_id,
+                name: dog.moeder_naam,
+                kennelName: dog.moeder_kennelnaam,
+                pedigree: dog.moeder_stamboomnr,
+                fullName: dog.moeder
+            }
+        );
+        
+        // Alle formuliervelden vullen
+        const setVal = (id, val) => {
+            const el = document.getElementById(id);
+            if (el) el.value = (val !== undefined && val !== null) ? val : '';
+        };
+        
+        setVal('kennelName', dog.kennelnaam);
+        setVal('breed', dog.ras);
+        setVal('birthDate', dog.geboortedatum);
+        setVal('name', dog.naam);
+        setVal('pedigreeNumber', dog.stamboomnr);
+        setVal('gender', dog.geslacht);
+        setVal('coatColor', dog.vachtkleur);
+        setVal('country', dog.land);
+        setVal('zipCode', dog.postcode);
+        setVal('hipDysplasia', dog.heupdysplasie);
+        setVal('elbowDysplasia', dog.elleboogdysplasie);
+        setVal('patellaLuxation', dog.patella);
+        setVal('eyes', dog.ogen);
+        setVal('eyesExplanation', dog.ogenverklaring);
+        setVal('dandyWalker', dog.dandyWalker);
+        setVal('luw', dog.LUW || dog.luw);
+        setVal('thyroid', dog.schildklier);
+        setVal('thyroidExplanation', dog.schildklierverklaring);
+        setVal('hc', dog.HC);
+        setVal('pe', dog.PE);
+        setVal('deathDate', dog.overlijdensdatum);
+        setVal('remarks', dog.opmerkingen);
+        
+        // Reset geselecteerde nieuwe foto zodat we niet per ongeluk dubbel uploaden
+        const photoInput = document.getElementById('photo');
+        if (photoInput) photoInput.value = '';
+        this.compressedPhotoFile = null;
+        this.compressedPhotoDataUrl = null;
+        this.thumbnailDataUrl = null;
+        
+        const fileInfo = document.getElementById('fileInfo');
+        if (fileInfo) {
+            if (dog.photoName) {
+                fileInfo.innerHTML = `<span class="file-chosen-info"><i class="bi bi-image me-1"></i> ${this.t('existingPhotoNote')} <strong>${this.escapeHtml(dog.photoName)}</strong> ${this.t('existingPhotoHint')}</span>`;
+            } else {
+                fileInfo.textContent = this.t('noFileChosen');
+            }
+        }
+        
+        // Foutmeldingen wissen
+        const errorIds = ['birthDateError', 'deathDateError', 'luwError', 'fatherError', 'motherError'];
+        errorIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+        });
+        
+        // Toon bewerkbanner en pas opslaan-knoppen aan
+        const banner = document.getElementById('editing-dog-banner');
+        const bannerText = document.getElementById('editing-dog-banner-text');
+        if (bannerText) {
+            bannerText.innerHTML = `${this.t('editingDogBanner')} <strong>${this.escapeHtml(dog.naam)}</strong> (${this.escapeHtml(dog.stamboomnr)})`;
+        }
+        if (banner) {
+            banner.classList.remove('d-none');
+            banner.classList.add('d-flex');
+        }
+        this.setSaveButtonText(true);
+        
+        // Markeer de actieve hond in de lijst bovenin
+        this.updateAddedDogsList();
+        
+        // Scroll naar het nestdetails formulier
+        const target = document.getElementById('nest-container') || document.getElementById('name');
+        if (target && typeof target.scrollIntoView === 'function') {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        const nameInput = document.getElementById('name');
+        if (nameInput && typeof nameInput.focus === 'function') {
+            setTimeout(() => nameInput.focus({ preventScroll: true }), 250);
+        }
+    }
+    
+    /**
      * Update de lijst met toegevoegde honden in de UI
      */
     updateAddedDogsList() {
@@ -2571,66 +2891,84 @@ class LitterManager {
             noDogsMessage.remove();
         }
         
+        const formatHcPeBadge = (val, prefix) => {
+            if (!val) return '';
+            const lower = String(val).trim().toLowerCase();
+            if (lower === 'onbekend' || lower === 'unknown' || lower === 'unbekannt') return this.t(`${prefix}Unknown`);
+            if (lower === 'vrij' || lower === 'clear' || lower === 'free' || lower === 'frei') return this.t(`${prefix}Free`);
+            if (lower === 'drager' || lower === 'carrier' || lower === 'träger' || lower === 'traeger') return this.t(`${prefix}Carrier`);
+            if (lower === 'lijder' || lower === 'affected' || lower === 'betroffen') return this.t(`${prefix}Affected`);
+            return val;
+        };
+        
+        const addBadge = (list, cls, label, value) => {
+            if (value === undefined || value === null || String(value).trim() === '') return;
+            list.push(`<span class="health-badge ${cls}"><span class="health-badge-label">${this.escapeHtml(label)}:</span>${this.escapeHtml(String(value).trim())}</span>`);
+        };
+        
         let html = '';
         this.currentLitterDogs.forEach((dog, index) => {
             const genderText = dog.geslacht === 'reuen' ? this.t('male') : 
                               dog.geslacht === 'teven' ? this.t('female') : '';
+            const isEditingThis = this.editingDogIndex === index;
             
-            // Genereer gezondheidsbadges
-            const healthBadges = [];
+            // Genereer badges voor ALLE ingevulde gegevens
+            const infoBadges = [];
             
-            if (dog.heupdysplasie) {
-                healthBadges.push(`<span class="health-badge hd"><span class="health-badge-label">${this.t('healthHD')}:</span>${dog.heupdysplasie}</span>`);
-            }
-            if (dog.elleboogdysplasie) {
-                healthBadges.push(`<span class="health-badge ed"><span class="health-badge-label">${this.t('healthED')}:</span>${dog.elleboogdysplasie}</span>`);
-            }
-            if (dog.patella) {
-                healthBadges.push(`<span class="health-badge pl"><span class="health-badge-label">${this.t('healthPL')}:</span>${dog.patella}</span>`);
-            }
-            if (dog.ogen) {
-                healthBadges.push(`<span class="health-badge eyes"><span class="health-badge-label">${this.t('healthEyes')}:</span>${dog.ogen}</span>`);
-            }
-            if (dog.dandyWalker) {
-                healthBadges.push(`<span class="health-badge dandy"><span class="health-badge-label">${this.t('healthDandy')}:</span>${dog.dandyWalker}</span>`);
-            }
-            if (dog.luw) {
-                healthBadges.push(`<span class="health-badge luw"><span class="health-badge-label">${this.t('healthLUW')}:</span>${dog.luw}</span>`);
-            }
-            if (dog.schildklier) {
-                healthBadges.push(`<span class="health-badge thyroid"><span class="health-badge-label">${this.t('healthThyroid')}:</span>${dog.schildklier}</span>`);
-            }
-            const formatHcPeBadge = (val, prefix) => {
-                if (!val) return '';
-                const lower = String(val).trim().toLowerCase();
-                if (lower === 'onbekend' || lower === 'unknown' || lower === 'unbekannt') return this.t(`${prefix}Unknown`);
-                if (lower === 'vrij' || lower === 'clear' || lower === 'free' || lower === 'frei') return this.t(`${prefix}Free`);
-                if (lower === 'drager' || lower === 'carrier' || lower === 'träger' || lower === 'traeger') return this.t(`${prefix}Carrier`);
-                if (lower === 'lijder' || lower === 'affected' || lower === 'betroffen') return this.t(`${prefix}Affected`);
-                return val;
-            };
+            // Basisgegevens & ouders
+            addBadge(infoBadges, 'gender', this.t('healthGender'), genderText);
+            addBadge(infoBadges, 'coat', this.t('healthCoat'), dog.vachtkleur);
+            addBadge(infoBadges, 'meta', this.t('summaryKennel'), dog.kennelnaam);
+            addBadge(infoBadges, 'meta', this.t('summaryBreed'), dog.ras);
+            addBadge(infoBadges, 'meta', this.t('summaryBirthDate'), this.formatDateForSummary(dog.geboortedatum));
+            addBadge(infoBadges, 'meta', this.t('summaryDeathDate'), this.formatDateForSummary(dog.overlijdensdatum));
+            addBadge(infoBadges, 'meta', this.t('summaryFather'), dog.vader);
+            addBadge(infoBadges, 'meta', this.t('summaryMother'), dog.moeder);
+            
+            // Locatie
+            addBadge(infoBadges, 'meta', this.t('summaryCountry'), dog.land);
+            addBadge(infoBadges, 'meta', this.t('summaryZip'), dog.postcode);
+            
+            // Gezondheid
+            addBadge(infoBadges, 'hd', this.t('healthHD'), dog.heupdysplasie);
+            addBadge(infoBadges, 'ed', this.t('healthED'), dog.elleboogdysplasie);
+            addBadge(infoBadges, 'pl', this.t('healthPL'), dog.patella);
+            addBadge(infoBadges, 'eyes', this.t('healthEyes'), dog.ogen);
+            addBadge(infoBadges, 'eyes', this.t('summaryEyesNote'), dog.ogenverklaring);
+            addBadge(infoBadges, 'dandy', this.t('healthDandy'), dog.dandyWalker);
+            addBadge(infoBadges, 'luw', this.t('healthLUW'), dog.LUW || dog.luw);
+            addBadge(infoBadges, 'thyroid', this.t('healthThyroid'), dog.schildklier);
+            addBadge(infoBadges, 'thyroid', this.t('summaryThyroidNote'), dog.schildklierverklaring);
             if (dog.HC) {
-                healthBadges.push(`<span class="health-badge hc"><span class="health-badge-label">${this.t('healthHC')}:</span>${formatHcPeBadge(dog.HC, 'hc')}</span>`);
+                addBadge(infoBadges, 'hc', this.t('healthHC'), formatHcPeBadge(dog.HC, 'hc'));
             }
             if (dog.PE) {
-                healthBadges.push(`<span class="health-badge pe"><span class="health-badge-label">${this.t('healthPE')}:</span>${formatHcPeBadge(dog.PE, 'pe')}</span>`);
-            }
-            if (dog.vachtkleur) {
-                healthBadges.push(`<span class="health-badge coat"><span class="health-badge-label">${this.t('healthCoat')}:</span>${dog.vachtkleur}</span>`);
-            }
-            if (genderText) {
-                healthBadges.push(`<span class="health-badge gender"><span class="health-badge-label">${this.t('healthGender')}:</span>${genderText}</span>`);
+                addBadge(infoBadges, 'pe', this.t('healthPE'), formatHcPeBadge(dog.PE, 'pe'));
             }
             
+            // Foto
+            addBadge(infoBadges, 'photo', this.t('summaryPhoto'), dog.photoName);
+            
             html += `
-                <div class="dog-item">
+                <div class="dog-item ${isEditingThis ? 'is-editing' : ''}">
                     <div class="dog-item-header">
-                        <span class="dog-item-name">${dog.naam}</span>
-                        <span class="dog-item-pedigree">${dog.stamboomnr}</span>
+                        <span class="dog-item-name">${this.escapeHtml(dog.naam || '')}</span>
+                        <span class="dog-item-pedigree">${this.escapeHtml(dog.stamboomnr || '')}</span>
+                        ${isEditingThis ? `<span class="badge bg-warning text-dark">${this.t('editingBadge')}</span>` : ''}
+                        <div class="dog-item-header-actions">
+                            <button type="button" class="btn btn-sm btn-outline-warning text-dark restore-dog-btn" data-dog-index="${index}">
+                                <i class="bi bi-arrow-counterclockwise me-1"></i>${this.t('restoreBtn')}
+                            </button>
+                        </div>
                     </div>
-                    ${healthBadges.length > 0 ? `
+                    ${infoBadges.length > 0 ? `
                         <div class="dog-item-health">
-                            ${healthBadges.join('')}
+                            ${infoBadges.join('')}
+                        </div>
+                    ` : ''}
+                    ${dog.opmerkingen && String(dog.opmerkingen).trim() ? `
+                        <div class="dog-item-remarks">
+                            <strong>${this.t('summaryRemarks')}:</strong> ${this.escapeHtml(dog.opmerkingen)}
                         </div>
                     ` : ''}
                 </div>
@@ -2638,6 +2976,16 @@ class LitterManager {
         });
         
         addedDogsList.innerHTML = html;
+        
+        // Koppel Herstel-knoppen aan elk item
+        addedDogsList.querySelectorAll('.restore-dog-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.getAttribute('data-dog-index'), 10);
+                if (!isNaN(idx)) {
+                    this.restoreDogForEdit(idx);
+                }
+            });
+        });
     }
     
     /**
@@ -2876,6 +3224,9 @@ class LitterManager {
         // Reset LUW error message
         const luwError = document.getElementById('luwError');
         if (luwError) luwError.style.display = 'none';
+        
+        // Reset ook eventuele thumbnail
+        this.thumbnailDataUrl = null;
         
         // Kennelnaam wordt niet gereset omdat deze in de ouderdetails zit en blijft staan
     }
@@ -3157,18 +3508,34 @@ class LitterManager {
         this.showProgress(this.t('savingDog'));
         
         try {
-            console.log('LitterManager: Probeer hond op te slaan via database service...');
+            const isEditing = this.editingDogIndex !== null && this.editingDogId !== null;
+            console.log(`LitterManager: Probeer hond ${isEditing ? 'bij te werken (ID=' + this.editingDogId + ')' : 'op te slaan'} via database service...`);
             
             let result;
             
-            if (window.hondenService && window.hondenService.voegHondToe) {
-                console.log('LitterManager: Gebruik window.hondenService.voegHondToe methode');
-                result = await window.hondenService.voegHondToe(dogData);
-            } else if (this.db && this.db.voegHondToe) {
-                console.log('LitterManager: Gebruik this.db.voegHondToe methode');
-                result = await this.db.voegHondToe(dogData);
+            if (isEditing) {
+                const updatePayload = { ...dogData, id: this.editingDogId };
+                delete updatePayload.createdat;
+                
+                if (window.hondenService && window.hondenService.updateHond) {
+                    console.log('LitterManager: Gebruik window.hondenService.updateHond methode');
+                    result = await window.hondenService.updateHond(updatePayload);
+                } else if (this.db && this.db.updateHond) {
+                    console.log('LitterManager: Gebruik this.db.updateHond methode');
+                    result = await this.db.updateHond(updatePayload);
+                } else {
+                    throw new Error('updateHond methode niet beschikbaar');
+                }
             } else {
-                throw new Error('voegHondToe methode niet beschikbaar');
+                if (window.hondenService && window.hondenService.voegHondToe) {
+                    console.log('LitterManager: Gebruik window.hondenService.voegHondToe methode');
+                    result = await window.hondenService.voegHondToe(dogData);
+                } else if (this.db && this.db.voegHondToe) {
+                    console.log('LitterManager: Gebruik this.db.voegHondToe methode');
+                    result = await this.db.voegHondToe(dogData);
+                } else {
+                    throw new Error('voegHondToe methode niet beschikbaar');
+                }
             }
             
             console.log('LitterManager: Hond opgeslagen met resultaat:', result);
@@ -3187,49 +3554,89 @@ class LitterManager {
                 }
             }
             
+            let uploadedPhotoName = null;
             if (fileToUpload) {
                 console.log('LitterManager: Foto uploaden...');
                 
                 if (fileToUpload.size > 5 * 1024 * 1024) {
+                    this.hideProgress();
                     this.showError(this.t('fileTooLarge'));
                     return;
                 }
                 
                 const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
                 if (!validTypes.includes(fileToUpload.type)) {
+                    this.hideProgress();
                     this.showError(this.t('invalidType'));
                     return;
                 }
                 
                 await this.uploadPhoto(dogData.stamboomnr, fileToUpload);
+                uploadedPhotoName = fileToUpload.name;
             }
             
-            // Voeg toe aan de lijst met huidige nest honden
-            this.currentLitterDogs.push({
+            // Haal volledige oudergegevens op voor betrouwbaar herstellen later
+            const fatherObj = this.allDogs.find(d => d.id === dogData.vader_id);
+            const motherObj = this.allDogs.find(d => d.id === dogData.moeder_id);
+            
+            const existingPhotoName = isEditing ? (this.currentLitterDogs[this.editingDogIndex]?.photoName || null) : null;
+            const savedEntry = {
+                id: isEditing ? this.editingDogId : (result?.id ?? result?.data?.id ?? null),
                 naam: dogData.naam,
+                kennelnaam: dogData.kennelnaam,
                 stamboomnr: dogData.stamboomnr,
+                ras: dogData.ras,
                 geslacht: dogData.geslacht,
                 vachtkleur: dogData.vachtkleur,
+                geboortedatum: dogData.geboortedatum,
+                overlijdensdatum: dogData.overlijdensdatum,
+                land: dogData.land,
+                postcode: dogData.postcode,
                 heupdysplasie: dogData.heupdysplasie,
                 elleboogdysplasie: dogData.elleboogdysplasie,
                 patella: dogData.patella,
                 ogen: dogData.ogen,
+                ogenverklaring: dogData.ogenverklaring,
                 dandyWalker: dogData.dandyWalker,
+                LUW: dogData.LUW,
                 luw: dogData.LUW,
                 schildklier: dogData.schildklier,
+                schildklierverklaring: dogData.schildklierverklaring,
                 HC: dogData.HC,
                 PE: dogData.PE,
+                opmerkingen: dogData.opmerkingen,
+                photoName: uploadedPhotoName || existingPhotoName,
+                vader: dogData.vader,
                 vader_id: dogData.vader_id,
-                moeder_id: dogData.moeder_id,
+                vader_naam: fatherObj?.naam || '',
+                vader_kennelnaam: fatherObj?.kennelnaam || '',
                 vader_stamboomnr: dogData.vader_stamboomnr,
+                moeder: dogData.moeder,
+                moeder_id: dogData.moeder_id,
+                moeder_naam: motherObj?.naam || '',
+                moeder_kennelnaam: motherObj?.kennelnaam || '',
                 moeder_stamboomnr: dogData.moeder_stamboomnr
-            });
+            };
+            
+            if (isEditing) {
+                this.currentLitterDogs[this.editingDogIndex] = savedEntry;
+                this.editingDogIndex = null;
+                this.editingDogId = null;
+                const banner = document.getElementById('editing-dog-banner');
+                if (banner) {
+                    banner.classList.add('d-none');
+                    banner.classList.remove('d-flex');
+                }
+                this.setSaveButtonText(false);
+            } else {
+                this.currentLitterDogs.push(savedEntry);
+            }
             
             // Update de UI lijst
             this.updateAddedDogsList();
             
             this.hideProgress();
-            this.showSuccess(this.t('dogAdded'));
+            this.showSuccess(isEditing ? this.t('dogUpdated') : this.t('dogAdded'));
             
             // Reset alleen de nestdetails velden
             this.resetLitterDetails();
@@ -3237,7 +3644,8 @@ class LitterManager {
         } catch (error) {
             console.error('LitterManager: Fout bij opslaan hond:', error);
             this.hideProgress();
-            this.showError(`${this.t('addFailed')}${error.message}`);
+            const isEditing = this.editingDogIndex !== null && this.editingDogId !== null;
+            this.showError(`${this.t(isEditing ? 'updateFailed' : 'addFailed')}${error.message}`);
         }
     }
     
@@ -3368,8 +3776,16 @@ class LitterManager {
             this.motherTomSelect.clear();
         }
         
-        // Reset de lijst met ingevoerde honden
+        // Reset de lijst met ingevoerde honden en bewerkmodus
         this.currentLitterDogs = [];
+        this.editingDogIndex = null;
+        this.editingDogId = null;
+        const banner = document.getElementById('editing-dog-banner');
+        if (banner) {
+            banner.classList.add('d-none');
+            banner.classList.remove('d-flex');
+        }
+        this.setSaveButtonText(false);
         this.updateAddedDogsList();
         
         // Reset kennelnaam autocomplete dropdown

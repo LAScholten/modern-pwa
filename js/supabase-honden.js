@@ -166,6 +166,7 @@ async voegHondToe(hond) {
       dandyWalker: hond.dandyWalker || null,
       schildklier: hond.schildklier || null,
       schildklierverklaring: hond.schildklierverklaring || null,
+      LUW: (hond.LUW !== undefined && hond.LUW !== null && String(hond.LUW).trim() !== '') ? String(hond.LUW).trim() : ((hond.luw !== undefined && hond.luw !== null && String(hond.luw).trim() !== '') ? String(hond.luw).trim() : null),
       HC: hond.HC || hond.hc || null,
       PE: hond.PE || hond.pe || null,
       
@@ -244,6 +245,7 @@ async updateHond(hondData) {
       dandyWalker: hondData.dandyWalker || null,
       schildklier: hondData.schildklier || null,
       schildklierverklaring: hondData.schildklierverklaring || null,
+      LUW: (hondData.LUW !== undefined && hondData.LUW !== null && String(hondData.LUW).trim() !== '') ? String(hondData.LUW).trim() : ((hondData.luw !== undefined && hondData.luw !== null && String(hondData.luw).trim() !== '') ? String(hondData.luw).trim() : null),
       HC: hondData.HC || hondData.hc || null,
       PE: hondData.PE || hondData.pe || null,
       land: hondData.land || null,
