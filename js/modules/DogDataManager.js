@@ -1813,7 +1813,10 @@ class DogDataManager extends BaseModule {
         document.getElementById('eyes').value = dog.ogen || '';
         document.getElementById('eyesExplanation').value = dog.ogenverklaring || '';
         document.getElementById('dandyWalker').value = dog.dandyWalker || '';
-        document.getElementById('luw').value = dog.luw || '';
+        const hasHealthValue = (val) => val !== undefined && val !== null && String(val).trim() !== '';
+        const rawLuw = hasHealthValue(dog.LUW) ? dog.LUW : (hasHealthValue(dog.luw) ? dog.luw : '');
+        const luwField = document.getElementById('luw');
+        if (luwField) luwField.value = rawLuw !== '' ? String(rawLuw).trim() : '';
         document.getElementById('thyroid').value = dog.schildklier || '';
         document.getElementById('thyroidExplanation').value = dog.schildklierverklaring || '';
         
@@ -1828,9 +1831,9 @@ class DogDataManager extends BaseModule {
             return '';
         };
         const hcSelect = document.getElementById('hc');
-        if (hcSelect) hcSelect.value = normalizeHcPeValue(dog.HC);
+        if (hcSelect) hcSelect.value = normalizeHcPeValue(hasHealthValue(dog.HC) ? dog.HC : dog.hc);
         const peSelect = document.getElementById('pe');
-        if (peSelect) peSelect.value = normalizeHcPeValue(dog.PE);
+        if (peSelect) peSelect.value = normalizeHcPeValue(hasHealthValue(dog.PE) ? dog.PE : dog.pe);
         document.getElementById('country').value = dog.land || '';
         document.getElementById('zipCode').value = dog.postcode || '';
         document.getElementById('remarks').value = dog.opmerkingen || '';
@@ -2280,7 +2283,7 @@ class DogDataManager extends BaseModule {
             ogen: document.getElementById('eyes').value || null,
             ogenverklaring: document.getElementById('eyesExplanation')?.value.trim() || null,
             dandyWalker: document.getElementById('dandyWalker').value || null,
-            luw: luwValue,
+            LUW: luwValue,
             schildklier: document.getElementById('thyroid').value || null,
             schildklierverklaring: document.getElementById('thyroidExplanation')?.value.trim() || null,
             HC: document.getElementById('hc')?.value || null,
