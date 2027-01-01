@@ -173,7 +173,55 @@ class SearchManager extends BaseModule {
                 viewKennelDogs: "Bekijk honden van deze kennel",
                 kennelDogs: "Honden van kennel {kennel}",
                 kennelDogCount: "Totaal aantal honden",
-                hasExtraInfo: "Extra info beschikbaar"
+                hasExtraInfo: "Extra info beschikbaar",
+                
+                healthAnalysis: "Gezondheidsanalyse",
+                healthInLine: "Gezondheid in de lijn (6 generaties)",
+                motherLine: "Moederlijn",
+                fatherLine: "Vaderlijn",
+                totalAncestors: "Totaal voorouders",
+                loadingHealthAnalysis: "Gezondheidsanalyse laden...",
+                noAncestorsFound: "Geen voorouders gevonden voor deze hond",
+                healthAnalysisError: "Fout bij laden gezondheidsanalyse",
+                closePopup: "Sluiten",
+                coi6Gen: "COI 6 Gen",
+                coiAllGen: "COI Alle Gen",
+                avk6Gen: "AVK 6 Gen",
+                hdA: "HD A",
+                hdB: "HD B",
+                hdC: "HD C",
+                hdD: "HD D",
+                hdE: "HD E",
+                ed0: "ED 0",
+                ed1: "ED 1",
+                ed2: "ED 2",
+                ed3: "ED 3",
+                pl0: "PL 0",
+                pl1: "PL 1",
+                pl2: "PL 2",
+                pl3: "PL 3",
+                eyesFreeShort: "Vrij",
+                eyesDistShort: "Distichiasis",
+                eyesOtherShort: "Overig",
+                dandyWalkerShort: "Dandy Walker (DWLM)",
+                dwlmDnaFreeShort: "Vrij (DNA)",
+                dwlmParentsFreeShort: "Vrij (ouders)",
+                dwlmCarrier: "Drager",
+                dwlmAffected: "Lijder",
+                thyroidNegative: "Tgaa negatief",
+                thyroidPositive: "Tgaa positief",
+                thyroidOther: "Overig / getest",
+                luw0: "LÜW 0",
+                luw1: "LÜW 1",
+                luw2: "LÜW 2",
+                luw3: "LÜW 3",
+                luwOther: "Overig",
+                hcFree: "Vrij",
+                hcCarrier: "Drager",
+                hcAffected: "Lijder",
+                peFree: "Vrij",
+                peCarrier: "Drager",
+                peAffected: "Lijder"
             },
             en: {
                 searchDog: "Search Dog",
@@ -313,7 +361,55 @@ class SearchManager extends BaseModule {
                 viewKennelDogs: "View dogs from this kennel",
                 kennelDogs: "Dogs from kennel {kennel}",
                 kennelDogCount: "Total number of dogs",
-                hasExtraInfo: "Extra info available"
+                hasExtraInfo: "Extra info available",
+                
+                healthAnalysis: "Health analysis",
+                healthInLine: "Health in the line (6 generations)",
+                motherLine: "Mother line",
+                fatherLine: "Father line",
+                totalAncestors: "Total ancestors",
+                loadingHealthAnalysis: "Loading health analysis...",
+                noAncestorsFound: "No ancestors found for this dog",
+                healthAnalysisError: "Error loading health analysis",
+                closePopup: "Close",
+                coi6Gen: "COI 6 Gen",
+                coiAllGen: "COI All Gen",
+                avk6Gen: "AVK 6 Gen",
+                hdA: "HD A",
+                hdB: "HD B",
+                hdC: "HD C",
+                hdD: "HD D",
+                hdE: "HD E",
+                ed0: "ED 0",
+                ed1: "ED 1",
+                ed2: "ED 2",
+                ed3: "ED 3",
+                pl0: "PL 0",
+                pl1: "PL 1",
+                pl2: "PL 2",
+                pl3: "PL 3",
+                eyesFreeShort: "Free",
+                eyesDistShort: "Distichiasis",
+                eyesOtherShort: "Other",
+                dandyWalkerShort: "Dandy Walker (DWLM)",
+                dwlmDnaFreeShort: "Free (DNA)",
+                dwlmParentsFreeShort: "Free (parents)",
+                dwlmCarrier: "Carrier",
+                dwlmAffected: "Affected",
+                thyroidNegative: "Tgaa negative",
+                thyroidPositive: "Tgaa positive",
+                thyroidOther: "Other / tested",
+                luw0: "LÜW 0",
+                luw1: "LÜW 1",
+                luw2: "LÜW 2",
+                luw3: "LÜW 3",
+                luwOther: "Other",
+                hcFree: "Clear",
+                hcCarrier: "Carrier",
+                hcAffected: "Affected",
+                peFree: "Clear",
+                peCarrier: "Carrier",
+                peAffected: "Affected"
             },
             de: {
                 searchDog: "Hund suchen",
@@ -412,7 +508,55 @@ class SearchManager extends BaseModule {
                 viewKennelDogs: "Hunde aus diesem Kennel anzeigen",
                 kennelDogs: "Hunde aus Kennel {kennel}",
                 kennelDogCount: "Gesamtzahl der Hunde",
-                hasExtraInfo: "Zusätzliche Info verfügbar"
+                hasExtraInfo: "Zusätzliche Info verfügbar",
+                
+                healthAnalysis: "Gesundheitsanalyse",
+                healthInLine: "Gesundheit in der Linie (6 Generationen)",
+                motherLine: "Mutterlinie",
+                fatherLine: "Vaterlinie",
+                totalAncestors: "Vorfahren gesamt",
+                loadingHealthAnalysis: "Gesundheitsanalyse wird geladen...",
+                noAncestorsFound: "Keine Vorfahren für diesen Hund gefunden",
+                healthAnalysisError: "Fehler beim Laden der Gesundheitsanalyse",
+                closePopup: "Schließen",
+                coi6Gen: "COI 6 Gen",
+                coiAllGen: "COI Alle Gen",
+                avk6Gen: "AVK 6 Gen",
+                hdA: "HD A",
+                hdB: "HD B",
+                hdC: "HD C",
+                hdD: "HD D",
+                hdE: "HD E",
+                ed0: "ED 0",
+                ed1: "ED 1",
+                ed2: "ED 2",
+                ed3: "ED 3",
+                pl0: "PL 0",
+                pl1: "PL 1",
+                pl2: "PL 2",
+                pl3: "PL 3",
+                eyesFreeShort: "Frei",
+                eyesDistShort: "Distichiasis",
+                eyesOtherShort: "Sonstige",
+                dandyWalkerShort: "Dandy Walker (DWLM)",
+                dwlmDnaFreeShort: "Frei (DNA)",
+                dwlmParentsFreeShort: "Frei (Eltern)",
+                dwlmCarrier: "Träger",
+                dwlmAffected: "Betroffen",
+                thyroidNegative: "Tgaa negativ",
+                thyroidPositive: "Tgaa positiv",
+                thyroidOther: "Sonstige / getestet",
+                luw0: "LÜW 0",
+                luw1: "LÜW 1",
+                luw2: "LÜW 2",
+                luw3: "LÜW 3",
+                luwOther: "Sonstige",
+                hcFree: "Frei",
+                hcCarrier: "Träger",
+                hcAffected: "Betroffen",
+                peFree: "Frei",
+                peCarrier: "Träger",
+                peAffected: "Betroffen"
             }
         };
         
@@ -741,6 +885,17 @@ class SearchManager extends BaseModule {
                         }
                     }, 300);
                 }
+            }
+            
+            const closeHealthAnalysisBtn = e.target.closest('.health-analysis-modal-close');
+            if (closeHealthAnalysisBtn || e.target.id === 'healthAnalysisModalOverlay') {
+                this.closeHealthAnalysisModal();
+            }
+        });
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && document.getElementById('healthAnalysisModalOverlay')) {
+                this.closeHealthAnalysisModal();
             }
         });
     }
@@ -1477,7 +1632,7 @@ class SearchManager extends BaseModule {
                                       `<span class="vachtkleur">${dog.vachtkleur}</span>` : 
                                       `<span class="text-muted fst-italic">geen vachtkleur</span>`}
                                     
-                                    <div class="d-flex gap-2 mt-2">
+                                    <div class="d-flex flex-wrap gap-2 mt-2">
                                         ${offspringCount > 0 ? `
                                         <a href="#" class="offspring-badge offspring-button" 
                                            data-dog-id="${dog.id}" 
@@ -1505,6 +1660,13 @@ class SearchManager extends BaseModule {
                                             ${this.offspringManager.t('viewSiblings')} (0)
                                         </span>
                                         `}
+                                        
+                                        <a href="#" class="health-analysis-badge health-analysis-button" 
+                                           data-dog-id="${dog.id}" 
+                                           data-dog-name="${this.escapeHtml(dog.naam || '')}">
+                                            <i class="bi bi-heart-pulse-fill"></i>
+                                            ${this.translateWithFallback('healthAnalysis', 'Gezondheidsanalyse', 'Health analysis', 'Gesundheitsanalyse')}
+                                        </a>
                                     </div>
                                 </div>
                             </div>
@@ -1723,6 +1885,17 @@ class SearchManager extends BaseModule {
                 if (this.offspringManager) {
                     this.offspringManager.showSiblingsModal(newDogId, newDogName);
                 }
+            });
+        });
+        
+        contentDiv.querySelectorAll('.health-analysis-button').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const newDogId = parseInt(btn.getAttribute('data-dog-id'), 10);
+                const newDogName = btn.getAttribute('data-dog-name') || '';
+                this.showHealthAnalysisModal(newDogId, newDogName);
             });
         });
         
@@ -2246,7 +2419,7 @@ class SearchManager extends BaseModule {
                     color: #495057;
                 }
                 
-                .offspring-badge, .siblings-badge {
+                .offspring-badge, .siblings-badge, .health-analysis-badge {
                     color: white !important;
                     padding: 4px 10px;
                     border-radius: 20px;
@@ -2269,7 +2442,11 @@ class SearchManager extends BaseModule {
                     background: linear-gradient(135deg, #28a745, #20c997);
                 }
                 
-                .offspring-badge:hover, .siblings-badge:hover {
+                .health-analysis-badge {
+                    background: linear-gradient(135deg, #0d9488, #0284c7);
+                }
+                
+                .offspring-badge:hover, .siblings-badge:hover, .health-analysis-badge:hover {
                     transform: translateY(-2px);
                     box-shadow: 0 4px 8px rgba(0,0,0,0.15);
                     color: white !important;
@@ -2282,6 +2459,10 @@ class SearchManager extends BaseModule {
                 
                 .siblings-badge:hover {
                     background: linear-gradient(135deg, #20c997, #28a745);
+                }
+                
+                .health-analysis-badge:hover {
+                    background: linear-gradient(135deg, #0284c7, #0d9488);
                 }
                 
                 .photos-section {
@@ -2606,7 +2787,7 @@ class SearchManager extends BaseModule {
                         padding: 6px 4px !important;
                     }
                     
-                    .offspring-badge, .siblings-badge {
+                    .offspring-badge, .siblings-badge, .health-analysis-badge {
                         padding: 3px 8px !important;
                         font-size: 0.8rem !important;
                     }
@@ -3201,7 +3382,7 @@ class SearchManager extends BaseModule {
                                       `<span class="vachtkleur">${dog.vachtkleur}</span>` : 
                                       `<span class="text-muted fst-italic">geen vachtkleur</span>`}
                                     
-                                    <div class="d-flex gap-2 mt-2">
+                                    <div class="d-flex flex-wrap gap-2 mt-2">
                                         ${offspringCount > 0 ? `
                                         <a href="#" class="offspring-badge offspring-button" 
                                            data-dog-id="${dog.id}" 
@@ -3229,6 +3410,13 @@ class SearchManager extends BaseModule {
                                             ${this.offspringManager.t('viewSiblings')} (0)
                                         </span>
                                         `}
+                                        
+                                        <a href="#" class="health-analysis-badge health-analysis-button" 
+                                           data-dog-id="${dog.id}" 
+                                           data-dog-name="${this.escapeHtml(dog.naam || '')}">
+                                            <i class="bi bi-heart-pulse-fill"></i>
+                                            ${this.translateWithFallback('healthAnalysis', 'Gezondheidsanalyse', 'Health analysis', 'Gesundheitsanalyse')}
+                                        </a>
                                     </div>
                                 </div>
                             </div>
@@ -3466,6 +3654,17 @@ class SearchManager extends BaseModule {
             });
         });
         
+        container.querySelectorAll('.health-analysis-button').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const newDogId = parseInt(btn.getAttribute('data-dog-id'), 10);
+                const newDogName = btn.getAttribute('data-dog-name') || '';
+                this.showHealthAnalysisModal(newDogId, newDogName);
+            });
+        });
+        
         container.querySelectorAll('.btn-pedigree').forEach(btn => {
             btn.addEventListener('click', async (e) => {
                 e.stopPropagation();
@@ -3596,6 +3795,1685 @@ class SearchManager extends BaseModule {
         } catch (error) {
             console.error('SearchManager: Fout bij openen stamboom:', error);
             this.showError(`Fout bij openen stamboom: ${error.message}`);
+        }
+    }
+    
+    // =========================================================================
+    // GEZONDHEIDSANALYSE OVERZICHT (6 GENERATIES)
+    // =========================================================================
+    
+    escapeHtml(value) {
+        if (value === null || value === undefined) return '';
+        return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+    
+    translateWithFallback(key, nlFallback, enFallback, deFallback) {
+        const lang = this.currentLang || 'nl';
+        const dict = this.translations[lang];
+        if (dict && typeof dict[key] === 'string' && dict[key]) {
+            return dict[key];
+        }
+        if (lang === 'en') return enFallback;
+        if (lang === 'de') return deFallback;
+        return nlFallback;
+    }
+    
+    getCachedDogById(id) {
+        if (id === null || id === undefined || id === '') return null;
+        if (this.dogDetailsCache.has(id)) return this.dogDetailsCache.get(id);
+        const numId = Number(id);
+        if (!Number.isNaN(numId) && this.dogDetailsCache.has(numId)) {
+            return this.dogDetailsCache.get(numId);
+        }
+        const strId = String(id);
+        if (this.dogDetailsCache.has(strId)) return this.dogDetailsCache.get(strId);
+        return null;
+    }
+    
+    async batchFetchDogsByIds(ids) {
+        const missingIds = [];
+        const seen = new Set();
+        
+        for (const rawId of ids) {
+            if (rawId === null || rawId === undefined || rawId === '') continue;
+            const key = String(rawId);
+            if (seen.has(key)) continue;
+            seen.add(key);
+            if (!this.getCachedDogById(rawId)) {
+                missingIds.push(rawId);
+            }
+        }
+        
+        if (missingIds.length === 0 || !window.supabase) {
+            return;
+        }
+        
+        const chunkSize = 100;
+        for (let i = 0; i < missingIds.length; i += chunkSize) {
+            const chunk = missingIds.slice(i, i + chunkSize);
+            try {
+                const { data, error } = await window.supabase
+                    .from('honden')
+                    .select('*')
+                    .in('id', chunk);
+                
+                if (error) {
+                    console.error('SearchManager: Fout bij batch ophalen voorouders:', error);
+                    continue;
+                }
+                
+                if (Array.isArray(data)) {
+                    data.forEach(row => {
+                        if (row && row.id !== undefined && row.id !== null) {
+                            this.dogDetailsCache.set(row.id, row);
+                        }
+                    });
+                }
+            } catch (err) {
+                console.error('SearchManager: Onverwachte fout bij batch ophalen voorouders:', err);
+            }
+        }
+    }
+    
+    async preloadAncestorsForDog(dog, maxGenerations = 6) {
+        if (!dog) return;
+        const vaderId = dog.vader_id !== undefined && dog.vader_id !== null ? dog.vader_id : dog.vaderId;
+        const moederId = dog.moeder_id !== undefined && dog.moeder_id !== null ? dog.moeder_id : dog.moederId;
+        
+        let currentLevelIds = [];
+        if (vaderId) currentLevelIds.push(vaderId);
+        if (moederId) currentLevelIds.push(moederId);
+        
+        const visitedIds = new Set();
+        if (dog.id !== undefined && dog.id !== null) {
+            visitedIds.add(String(dog.id));
+        }
+        
+        for (let gen = 1; gen <= maxGenerations && currentLevelIds.length > 0; gen++) {
+            const levelIdsToProcess = [];
+            for (const id of currentLevelIds) {
+                if (id === null || id === undefined || id === '') continue;
+                const key = String(id);
+                if (visitedIds.has(key)) continue;
+                visitedIds.add(key);
+                levelIdsToProcess.push(id);
+            }
+            
+            if (levelIdsToProcess.length === 0) break;
+            
+            await this.batchFetchDogsByIds(levelIdsToProcess);
+            
+            if (gen === maxGenerations) break;
+            
+            const nextLevelIds = [];
+            for (const id of levelIdsToProcess) {
+                const ancestor = this.getCachedDogById(id);
+                if (!ancestor) continue;
+                const fId = ancestor.vader_id !== undefined && ancestor.vader_id !== null ? ancestor.vader_id : ancestor.vaderId;
+                const mId = ancestor.moeder_id !== undefined && ancestor.moeder_id !== null ? ancestor.moeder_id : ancestor.moederId;
+                if (fId && !visitedIds.has(String(fId))) nextLevelIds.push(fId);
+                if (mId && !visitedIds.has(String(mId))) nextLevelIds.push(mId);
+            }
+            currentLevelIds = nextLevelIds;
+        }
+    }
+    
+    collectAncestorsForLine(startParentId, maxGenerations = 6, rootDogId = null) {
+        const ancestors = [];
+        if (startParentId === null || startParentId === undefined || startParentId === '') {
+            return ancestors;
+        }
+        
+        const queue = [{ id: startParentId, generation: 1 }];
+        const visited = new Set();
+        if (rootDogId !== null && rootDogId !== undefined) {
+            visited.add(String(rootDogId));
+        }
+        
+        while (queue.length > 0) {
+            const { id, generation } = queue.shift();
+            if (id === null || id === undefined || id === '' || generation > maxGenerations) {
+                continue;
+            }
+            
+            const key = String(id);
+            if (visited.has(key)) continue;
+            visited.add(key);
+            
+            const ancestor = this.getCachedDogById(id);
+            if (!ancestor) continue;
+            
+            ancestors.push(ancestor);
+            
+            if (generation < maxGenerations) {
+                const fId = ancestor.vader_id !== undefined && ancestor.vader_id !== null ? ancestor.vader_id : ancestor.vaderId;
+                const mId = ancestor.moeder_id !== undefined && ancestor.moeder_id !== null ? ancestor.moeder_id : ancestor.moederId;
+                if (fId && !visited.has(String(fId))) {
+                    queue.push({ id: fId, generation: generation + 1 });
+                }
+                if (mId && !visited.has(String(mId))) {
+                    queue.push({ id: mId, generation: generation + 1 });
+                }
+            }
+        }
+        
+        return ancestors;
+    }
+    
+    calculateAVKFromCache(dog, maxGenerations = 6) {
+        if (!dog) {
+            return { avk6Gen: '0.00', avkUnique: 0, avkTotal: 0 };
+        }
+        
+        const uniqueIds = new Set();
+        let totalPositions = 0;
+        const rootKey = dog.id !== undefined && dog.id !== null ? String(dog.id) : null;
+        
+        const traverse = (parentId, generation, pathSet) => {
+            if (parentId === null || parentId === undefined || parentId === '' || generation > maxGenerations) {
+                return;
+            }
+            const key = String(parentId);
+            if (key === rootKey || pathSet.has(key)) return;
+            
+            const ancestor = this.getCachedDogById(parentId);
+            if (!ancestor) return;
+            
+            totalPositions++;
+            uniqueIds.add(key);
+            
+            if (generation < maxGenerations) {
+                const nextPath = new Set(pathSet);
+                nextPath.add(key);
+                const fId = ancestor.vader_id !== undefined && ancestor.vader_id !== null ? ancestor.vader_id : ancestor.vaderId;
+                const mId = ancestor.moeder_id !== undefined && ancestor.moeder_id !== null ? ancestor.moeder_id : ancestor.moederId;
+                traverse(fId, generation + 1, nextPath);
+                traverse(mId, generation + 1, nextPath);
+            }
+        };
+        
+        const vaderId = dog.vader_id !== undefined && dog.vader_id !== null ? dog.vader_id : dog.vaderId;
+        const moederId = dog.moeder_id !== undefined && dog.moeder_id !== null ? dog.moeder_id : dog.moederId;
+        traverse(vaderId, 1, new Set());
+        traverse(moederId, 1, new Set());
+        
+        const uniqueCount = uniqueIds.size;
+        const avkPercent = totalPositions > 0 ? (uniqueCount / totalPositions) * 100 : 0;
+        
+        return {
+            avk6Gen: avkPercent.toFixed(2),
+            avkUnique: uniqueCount,
+            avkTotal: totalPositions
+        };
+    }
+    
+    normalizePedigreeId(id, allowNegative = false) {
+        if (id === null || id === undefined || id === '') return null;
+        const num = Number(id);
+        if (!Number.isFinite(num)) return null;
+        return allowNegative ? (num !== 0 ? num : null) : (num > 0 ? num : null);
+    }
+    
+    getPopulatedCOICalculator(dogId = null) {
+        const candidates = [
+            this.coiCalculator,
+            this.stamboomManager?.coiCalculator,
+            window.coiCalculator
+        ];
+        const normDogId = this.normalizePedigreeId(dogId, true);
+        
+        for (const calc of candidates) {
+            if (!calc || typeof calc.calculateCOI !== 'function') continue;
+            const hasDogs = (Array.isArray(calc.allDogs) && calc.allDogs.length > 0) ||
+                            (calc._dogMap && calc._dogMap.size > 0);
+            if (!hasDogs) continue;
+            if (normDogId !== null && typeof calc.getDogById === 'function' && !calc.getDogById(normDogId)) {
+                continue;
+            }
+            return calc;
+        }
+        return null;
+    }
+    
+    extractCOIValues(result) {
+        if (result === null || result === undefined) return null;
+        if (typeof result === 'object') {
+            if (result.coi6Gen !== undefined || result.coiAllGen !== undefined) {
+                const c6 = parseFloat(result.coi6Gen);
+                const cAll = parseFloat(result.coiAllGen);
+                if (!Number.isNaN(c6) || !Number.isNaN(cAll)) {
+                    const coi6Gen = !Number.isNaN(c6) ? c6.toFixed(3) : '0.000';
+                    const coiAllGen = !Number.isNaN(cAll) ? cAll.toFixed(3) : coi6Gen;
+                    return { coi6Gen, coiAllGen };
+                }
+            }
+            if (typeof result.coi === 'number' && !Number.isNaN(result.coi)) {
+                const val = result.coi.toFixed(3);
+                return { coi6Gen: val, coiAllGen: val };
+            }
+        }
+        if (typeof result === 'number' && !Number.isNaN(result)) {
+            const val = result.toFixed(3);
+            return { coi6Gen: val, coiAllGen: val };
+        }
+        return null;
+    }
+    
+    async ensureCOIPedigreeIndex() {
+        if (this._coiPedigreeMap && this._coiPedigreeMap.size > 0) {
+            return this._coiPedigreeMap;
+        }
+        if (this._coiPedigreePromise) {
+            return this._coiPedigreePromise;
+        }
+        
+        this._coiPedigreePromise = (async () => {
+            const existingCandidates = [
+                this.stamboomManager?.coiCalculator,
+                window.coiCalculator
+            ];
+            for (const existing of existingCandidates) {
+                if (existing && typeof existing.ready === 'function') {
+                    try {
+                        await existing.ready();
+                    } catch (e) {
+                        console.warn('SearchManager: Wachten op COICalculator mislukt:', e);
+                    }
+                }
+            }
+            
+            const readyCalc = this.getPopulatedCOICalculator();
+            if (readyCalc) {
+                const map = new Map();
+                const sourceRows = Array.isArray(readyCalc.allDogs) && readyCalc.allDogs.length > 0
+                    ? readyCalc.allDogs
+                    : (readyCalc._dogMap ? Array.from(readyCalc._dogMap.values()) : []);
+                for (const row of sourceRows) {
+                    const id = this.normalizePedigreeId(row?.id, true);
+                    if (id !== null) {
+                        map.set(id, {
+                            id,
+                            vader_id: this.normalizePedigreeId(row.vader_id ?? row.vaderId, false),
+                            moeder_id: this.normalizePedigreeId(row.moeder_id ?? row.moederId, false)
+                        });
+                    }
+                }
+                if (map.size > 0) {
+                    this._coiPedigreeMap = map;
+                    this._coiPedigreeCache = new Map();
+                    this._coiAllGenKinshipCache = new Map();
+                    return map;
+                }
+            }
+            
+            const supabase = window.supabase;
+            if (!supabase) {
+                throw new Error('Geen Supabase client beschikbaar');
+            }
+            
+            const rows = [];
+            const pageSize = 1000;
+            let currentPage = 1;
+            let hasMore = true;
+            
+            while (hasMore) {
+                const { data, error } = await supabase
+                    .from('honden')
+                    .select('id, vader_id, moeder_id')
+                    .range((currentPage - 1) * pageSize, currentPage * pageSize - 1)
+                    .order('id');
+                
+                if (error) {
+                    throw error;
+                }
+                
+                if (Array.isArray(data) && data.length > 0) {
+                    rows.push(...data);
+                    hasMore = data.length === pageSize;
+                    currentPage++;
+                    if (currentPage > 100) {
+                        console.warn('SearchManager: Veiligheidslimiet bereikt bij laden stamboom-index voor COI');
+                        break;
+                    }
+                } else {
+                    hasMore = false;
+                }
+            }
+            
+            const map = new Map();
+            for (const row of rows) {
+                const id = this.normalizePedigreeId(row?.id, true);
+                if (id !== null) {
+                    map.set(id, {
+                        id,
+                        vader_id: this.normalizePedigreeId(row.vader_id ?? row.vaderId, false),
+                        moeder_id: this.normalizePedigreeId(row.moeder_id ?? row.moederId, false)
+                    });
+                }
+            }
+            
+            this._coiPedigreeMap = map;
+            this._coiPedigreeCache = new Map();
+            this._coiAllGenKinshipCache = new Map();
+            
+            if (typeof COICalculator !== 'undefined' && rows.length > 0) {
+                try {
+                    this.coiCalculator = new COICalculator(rows);
+                } catch (err) {
+                    console.warn('SearchManager: Kon COICalculator niet initialiseren, gebruik interne berekening:', err);
+                }
+            }
+            
+            return map;
+        })().catch(err => {
+            this._coiPedigreePromise = null;
+            throw err;
+        });
+        
+        return this._coiPedigreePromise;
+    }
+    
+    _buildPedigreeOrderForCOI(pedigreeMap, rootId, maxGenerations = null) {
+        const minDepth = new Map();
+        const rawParents = new Map();
+        const queue = [[rootId, 0]];
+        minDepth.set(rootId, 0);
+        
+        let head = 0;
+        while (head < queue.length) {
+            const [id, depth] = queue[head++];
+            const entry = pedigreeMap.get(id);
+            const canExpand = maxGenerations === null || depth < maxGenerations;
+            const vaderId = (canExpand && entry?.vader_id) ? entry.vader_id : null;
+            const moederId = (canExpand && entry?.moeder_id) ? entry.moeder_id : null;
+            
+            rawParents.set(id, { vader_id: vaderId, moeder_id: moederId });
+            
+            if (vaderId !== null && !minDepth.has(vaderId)) {
+                minDepth.set(vaderId, depth + 1);
+                queue.push([vaderId, depth + 1]);
+            }
+            if (moederId !== null && !minDepth.has(moederId)) {
+                minDepth.set(moederId, depth + 1);
+                queue.push([moederId, depth + 1]);
+            }
+        }
+        
+        const state = new Map();
+        const topoIndex = new Map();
+        const safeParents = new Map();
+        let order = 0;
+        let hasCycle = false;
+        
+        const dfs = (id) => {
+            if (id === null || state.get(id) === 2) return;
+            state.set(id, 1);
+            
+            const p = rawParents.get(id) || { vader_id: null, moeder_id: null };
+            let vaderId = p.vader_id;
+            let moederId = p.moeder_id;
+            
+            if (vaderId !== null) {
+                if (state.get(vaderId) === 1) {
+                    vaderId = null;
+                    hasCycle = true;
+                } else {
+                    dfs(vaderId);
+                }
+            }
+            
+            if (moederId !== null) {
+                if (state.get(moederId) === 1) {
+                    moederId = null;
+                    hasCycle = true;
+                } else {
+                    dfs(moederId);
+                }
+            }
+            
+            safeParents.set(id, { vader_id: vaderId, moeder_id: moederId });
+            state.set(id, 2);
+            topoIndex.set(id, order++);
+        };
+        
+        dfs(rootId);
+        return { topoIndex, safeParents, hasCycle };
+    }
+    
+    _computeAllGenKinship(id1, id2, topoIndex, safeParents, cache) {
+        if (id1 === null || id2 === null) return 0;
+        let a = id1;
+        let b = id2;
+        const idxA = topoIndex.get(a);
+        const idxB = topoIndex.get(b);
+        if (idxA === undefined || idxB === undefined) return 0;
+        
+        if (idxA > idxB) {
+            a = id2;
+            b = id1;
+        }
+        
+        const cacheKey = `${a}_${b}`;
+        if (cache.has(cacheKey)) return cache.get(cacheKey);
+        
+        let kinship;
+        if (a === b) {
+            const parents = safeParents.get(a);
+            const fA = (parents && parents.vader_id !== null && parents.moeder_id !== null)
+                ? this._computeAllGenKinship(parents.vader_id, parents.moeder_id, topoIndex, safeParents, cache)
+                : 0;
+            kinship = 0.5 * (1 + fA);
+        } else {
+            const parentsB = safeParents.get(b);
+            if (!parentsB || (parentsB.vader_id === null && parentsB.moeder_id === null)) {
+                kinship = 0;
+            } else {
+                const kSire = parentsB.vader_id !== null
+                    ? this._computeAllGenKinship(a, parentsB.vader_id, topoIndex, safeParents, cache)
+                    : 0;
+                const kDam = parentsB.moeder_id !== null
+                    ? this._computeAllGenKinship(a, parentsB.moeder_id, topoIndex, safeParents, cache)
+                    : 0;
+                kinship = 0.5 * (kSire + kDam);
+            }
+        }
+        
+        cache.set(cacheKey, kinship);
+        return kinship;
+    }
+    
+    _computeDepthLimitedKinship(id1, rem1, id2, rem2, topoIndex, safeParents, cache) {
+        if (id1 === null || id2 === null) return 0;
+        let a = id1;
+        let rA = rem1;
+        let b = id2;
+        let rB = rem2;
+        const idxA = topoIndex.get(a);
+        const idxB = topoIndex.get(b);
+        if (idxA === undefined || idxB === undefined) return 0;
+        
+        if (idxA > idxB) {
+            a = id2;
+            rA = rem2;
+            b = id1;
+            rB = rem1;
+        } else if (a === b && rA > rB) {
+            rA = rem2;
+            rB = rem1;
+        }
+        
+        const cacheKey = `${a}_${rA}_${b}_${rB}`;
+        if (cache.has(cacheKey)) return cache.get(cacheKey);
+        
+        let kinship;
+        if (a === b) {
+            const minRem = Math.min(rA, rB);
+            let fA = 0;
+            if (minRem > 0) {
+                const parents = safeParents.get(a);
+                if (parents && parents.vader_id !== null && parents.moeder_id !== null) {
+                    fA = this._computeDepthLimitedKinship(
+                        parents.vader_id,
+                        minRem - 1,
+                        parents.moeder_id,
+                        minRem - 1,
+                        topoIndex,
+                        safeParents,
+                        cache
+                    );
+                }
+            }
+            kinship = 0.5 * (1 + fA);
+        } else if (rB <= 0) {
+            kinship = 0;
+        } else {
+            const parentsB = safeParents.get(b);
+            if (!parentsB || (parentsB.vader_id === null && parentsB.moeder_id === null)) {
+                kinship = 0;
+            } else {
+                const kSire = parentsB.vader_id !== null
+                    ? this._computeDepthLimitedKinship(a, rA, parentsB.vader_id, rB - 1, topoIndex, safeParents, cache)
+                    : 0;
+                const kDam = parentsB.moeder_id !== null
+                    ? this._computeDepthLimitedKinship(a, rA, parentsB.moeder_id, rB - 1, topoIndex, safeParents, cache)
+                    : 0;
+                kinship = 0.5 * (kSire + kDam);
+            }
+        }
+        
+        cache.set(cacheKey, kinship);
+        return kinship;
+    }
+    
+    _calculateExactCOIFromPedigreeMap(pedigreeMap, dogId, maxGenerations = null) {
+        const normId = this.normalizePedigreeId(dogId, true);
+        if (normId === null || !pedigreeMap || pedigreeMap.size === 0) return 0;
+        
+        if (!this._coiPedigreeCache) this._coiPedigreeCache = new Map();
+        const cacheKey = `${normId}_${maxGenerations === null ? 'all' : maxGenerations}`;
+        if (this._coiPedigreeCache.has(cacheKey)) {
+            return this._coiPedigreeCache.get(cacheKey);
+        }
+        
+        const entry = pedigreeMap.get(normId);
+        if (!entry || !entry.vader_id || !entry.moeder_id) return 0;
+        
+        const { topoIndex, safeParents, hasCycle } = this._buildPedigreeOrderForCOI(pedigreeMap, normId, maxGenerations);
+        let result;
+        if (maxGenerations === null) {
+            if (!this._coiAllGenKinshipCache) this._coiAllGenKinshipCache = new Map();
+            const cache = hasCycle ? new Map() : this._coiAllGenKinshipCache;
+            result = this._computeAllGenKinship(entry.vader_id, entry.moeder_id, topoIndex, safeParents, cache);
+        } else {
+            result = this._computeDepthLimitedKinship(
+                entry.vader_id,
+                maxGenerations - 1,
+                entry.moeder_id,
+                maxGenerations - 1,
+                topoIndex,
+                safeParents,
+                new Map()
+            );
+        }
+        
+        result = Math.max(0, Math.min(result, 1));
+        this._coiPedigreeCache.set(cacheKey, result);
+        return result;
+    }
+    
+    tryCalculateCOI(dog) {
+        if (!dog || dog.id === undefined || dog.id === null) return null;
+        const normId = this.normalizePedigreeId(dog.id, true);
+        if (normId === null) return null;
+        
+        const vaderId = this.normalizePedigreeId(dog.vader_id ?? dog.vaderId, false);
+        const moederId = this.normalizePedigreeId(dog.moeder_id ?? dog.moederId, false);
+        if (!vaderId || !moederId) {
+            return { coi6Gen: '0.000', coiAllGen: '0.000' };
+        }
+        
+        const calc = this.getPopulatedCOICalculator(normId);
+        if (calc) {
+            try {
+                const raw = calc.calculateCOI(normId);
+                const parsed = this.extractCOIValues(raw);
+                if (parsed) return parsed;
+            } catch (err) {
+                console.warn('SearchManager: COI via COICalculator mislukt:', err);
+            }
+        }
+        
+        if (this._coiPedigreeMap && this._coiPedigreeMap.has(normId)) {
+            try {
+                const coi6 = this._calculateExactCOIFromPedigreeMap(this._coiPedigreeMap, normId, 6);
+                const coiAll = this._calculateExactCOIFromPedigreeMap(this._coiPedigreeMap, normId, null);
+                return {
+                    coi6Gen: (coi6 * 100).toFixed(3),
+                    coiAllGen: (coiAll * 100).toFixed(3)
+                };
+            } catch (err) {
+                console.warn('SearchManager: Interne COI berekening mislukt:', err);
+            }
+        }
+        
+        return null;
+    }
+    
+    async calculateCOIAsync(dog) {
+        const immediate = this.tryCalculateCOI(dog);
+        if (immediate) return immediate;
+        
+        if (!dog || dog.id === undefined || dog.id === null) return null;
+        const normId = this.normalizePedigreeId(dog.id, true);
+        if (normId === null) return null;
+        
+        try {
+            const pedigreeMap = await this.ensureCOIPedigreeIndex();
+            const vaderId = this.normalizePedigreeId(dog.vader_id ?? dog.vaderId, false);
+            const moederId = this.normalizePedigreeId(dog.moeder_id ?? dog.moederId, false);
+            if (!pedigreeMap.has(normId) && vaderId && moederId) {
+                pedigreeMap.set(normId, { id: normId, vader_id: vaderId, moeder_id: moederId });
+            }
+            const afterLoad = this.tryCalculateCOI(dog);
+            if (afterLoad) return afterLoad;
+            
+            const coi6 = this._calculateExactCOIFromPedigreeMap(pedigreeMap, normId, 6);
+            const coiAll = this._calculateExactCOIFromPedigreeMap(pedigreeMap, normId, null);
+            return {
+                coi6Gen: (coi6 * 100).toFixed(3),
+                coiAllGen: (coiAll * 100).toFixed(3)
+            };
+        } catch (err) {
+            console.warn('SearchManager: COI kon niet uit database berekend worden:', err);
+            return null;
+        }
+    }
+    
+    getCOIColor(coiValue) {
+        const num = parseFloat(coiValue);
+        if (Number.isNaN(num)) return '#212529';
+        if (num < 4.0) return '#28a745';
+        if (num <= 6.0) return '#fd7e14';
+        return '#dc3545';
+    }
+    
+    getHealthAnalysisGroups() {
+        const tf = this.translateWithFallback.bind(this);
+        const unknownLabel = tf('unknown', 'Onbekend', 'Unknown', 'Unbekannt');
+        
+        return [
+            {
+                id: 'hd',
+                title: tf('hipDysplasia', 'Heupdysplasie', 'Hip Dysplasia', 'Hüftdysplasie'),
+                shortTitle: 'HD',
+                accent: '#dc3545',
+                items: [
+                    { key: 'hd_a', label: tf('hdA', 'HD A', 'HD A', 'HD A'), tone: 'good' },
+                    { key: 'hd_b', label: tf('hdB', 'HD B', 'HD B', 'HD B'), tone: 'warn' },
+                    { key: 'hd_c', label: tf('hdC', 'HD C', 'HD C', 'HD C'), tone: 'warn' },
+                    { key: 'hd_d', label: tf('hdD', 'HD D', 'HD D', 'HD D'), tone: 'bad' },
+                    { key: 'hd_e', label: tf('hdE', 'HD E', 'HD E', 'HD E'), tone: 'bad' },
+                    { key: 'hd_unknown', label: unknownLabel, tone: 'unknown' }
+                ]
+            },
+            {
+                id: 'ed',
+                title: tf('elbowDysplasia', 'Elleboogdysplasie', 'Elbow Dysplasia', 'Ellbogendysplasie'),
+                shortTitle: 'ED',
+                accent: '#fd7e14',
+                items: [
+                    { key: 'ed_0', label: tf('ed0', 'ED 0', 'ED 0', 'ED 0'), tone: 'good' },
+                    { key: 'ed_1', label: tf('ed1', 'ED 1', 'ED 1', 'ED 1'), tone: 'warn' },
+                    { key: 'ed_2', label: tf('ed2', 'ED 2', 'ED 2', 'ED 2'), tone: 'bad' },
+                    { key: 'ed_3', label: tf('ed3', 'ED 3', 'ED 3', 'ED 3'), tone: 'bad' },
+                    { key: 'ed_unknown', label: unknownLabel, tone: 'unknown' }
+                ]
+            },
+            {
+                id: 'pl',
+                title: tf('patellaLuxation', 'Patella Luxatie', 'Patella Luxation', 'Patella Luxation'),
+                shortTitle: 'PL',
+                accent: '#6f42c1',
+                items: [
+                    { key: 'pl_0', label: tf('pl0', 'PL 0', 'PL 0', 'PL 0'), tone: 'good' },
+                    { key: 'pl_1', label: tf('pl1', 'PL 1', 'PL 1', 'PL 1'), tone: 'warn' },
+                    { key: 'pl_2', label: tf('pl2', 'PL 2', 'PL 2', 'PL 2'), tone: 'bad' },
+                    { key: 'pl_3', label: tf('pl3', 'PL 3', 'PL 3', 'PL 3'), tone: 'bad' },
+                    { key: 'pl_unknown', label: unknownLabel, tone: 'unknown' }
+                ]
+            },
+            {
+                id: 'eyes',
+                title: tf('eyes', 'Ogen', 'Eyes', 'Augen'),
+                shortTitle: tf('eyes', 'Ogen', 'Eyes', 'Augen'),
+                accent: '#20c997',
+                items: [
+                    { key: 'eyes_free', label: tf('eyesFreeShort', 'Vrij', 'Free', 'Frei'), tone: 'good' },
+                    { key: 'eyes_dist', label: tf('eyesDistShort', 'Distichiasis', 'Distichiasis', 'Distichiasis'), tone: 'warn' },
+                    { key: 'eyes_other', label: tf('eyesOtherShort', 'Overig', 'Other', 'Sonstige'), tone: 'bad' },
+                    { key: 'eyes_unknown', label: unknownLabel, tone: 'unknown' }
+                ]
+            },
+            {
+                id: 'dwlm',
+                title: tf('dandyWalkerShort', 'Dandy Walker (DWLM)', 'Dandy Walker (DWLM)', 'Dandy Walker (DWLM)'),
+                shortTitle: 'DWLM',
+                accent: '#6610f2',
+                items: [
+                    { key: 'dwlm_dna_free', label: tf('dwlmDnaFreeShort', 'Vrij (DNA)', 'Free (DNA)', 'Frei (DNA)'), tone: 'good' },
+                    { key: 'dwlm_parents_free', label: tf('dwlmParentsFreeShort', 'Vrij (ouders)', 'Free (parents)', 'Frei (Eltern)'), tone: 'good' },
+                    { key: 'dwlm_carrier', label: tf('dwlmCarrier', 'Drager', 'Carrier', 'Träger'), tone: 'warn' },
+                    { key: 'dwlm_affected', label: tf('dwlmAffected', 'Lijder', 'Affected', 'Betroffen'), tone: 'bad' },
+                    { key: 'dwlm_unknown', label: unknownLabel, tone: 'unknown' }
+                ]
+            },
+            {
+                id: 'thyroid',
+                title: tf('thyroid', 'Schildklier', 'Thyroid', 'Schilddrüse'),
+                shortTitle: tf('thyroid', 'Schildklier', 'Thyroid', 'Schilddrüse'),
+                accent: '#e83e8c',
+                items: [
+                    { key: 'thyroid_negative', label: tf('thyroidNegative', 'Tgaa negatief', 'Tgaa negative', 'Tgaa negativ'), tone: 'good' },
+                    { key: 'thyroid_positive', label: tf('thyroidPositive', 'Tgaa positief', 'Tgaa positive', 'Tgaa positiv'), tone: 'bad' },
+                    { key: 'thyroid_other', label: tf('thyroidOther', 'Overig / getest', 'Other / tested', 'Sonstige / getestet'), tone: 'warn', hideIfZero: true },
+                    { key: 'thyroid_unknown', label: unknownLabel, tone: 'unknown' }
+                ]
+            },
+            {
+                id: 'luw',
+                title: tf('luw', 'LÜW / LTV', 'LÜW / LTV', 'LÜW / LTV'),
+                shortTitle: 'LÜW/LTV',
+                accent: '#17a2b8',
+                items: [
+                    { key: 'luw_0', label: tf('luw0', 'LÜW 0', 'LÜW 0', 'LÜW 0'), tone: 'good' },
+                    { key: 'luw_1', label: tf('luw1', 'LÜW 1', 'LÜW 1', 'LÜW 1'), tone: 'warn' },
+                    { key: 'luw_2', label: tf('luw2', 'LÜW 2', 'LÜW 2', 'LÜW 2'), tone: 'bad' },
+                    { key: 'luw_3', label: tf('luw3', 'LÜW 3', 'LÜW 3', 'LÜW 3'), tone: 'bad' },
+                    { key: 'luw_other', label: tf('luwOther', 'Overig', 'Other', 'Sonstige'), tone: 'warn', hideIfZero: true },
+                    { key: 'luw_unknown', label: unknownLabel, tone: 'unknown' }
+                ]
+            },
+            {
+                id: 'hc',
+                title: tf('hypercholestrolmia', 'Hypercholestrolmia', 'Hypercholestrolmia', 'Hypercholestrolmia'),
+                shortTitle: 'HC',
+                accent: '#0d6efd',
+                items: [
+                    { key: 'hc_free', label: tf('hcFree', 'Vrij', 'Clear', 'Frei'), tone: 'good' },
+                    { key: 'hc_carrier', label: tf('hcCarrier', 'Drager', 'Carrier', 'Träger'), tone: 'warn' },
+                    { key: 'hc_affected', label: tf('hcAffected', 'Lijder', 'Affected', 'Betroffen'), tone: 'bad' },
+                    { key: 'hc_unknown', label: unknownLabel, tone: 'unknown' }
+                ]
+            },
+            {
+                id: 'pe',
+                title: tf('polioencephalopathyPE', 'Polioencephalopathy-PE', 'Polioencephalopathy-PE', 'Polioencephalopathy-PE'),
+                shortTitle: 'PE',
+                accent: '#6610f2',
+                items: [
+                    { key: 'pe_free', label: tf('peFree', 'Vrij', 'Clear', 'Frei'), tone: 'good' },
+                    { key: 'pe_carrier', label: tf('peCarrier', 'Drager', 'Carrier', 'Träger'), tone: 'warn' },
+                    { key: 'pe_affected', label: tf('peAffected', 'Lijder', 'Affected', 'Betroffen'), tone: 'bad' },
+                    { key: 'pe_unknown', label: unknownLabel, tone: 'unknown' }
+                ]
+            }
+        ];
+    }
+    
+    isUnknownHealthText(normalized) {
+        return !normalized || normalized === 'onbekend' || normalized === 'unknown' || normalized === 'unbekannt' || normalized === '-';
+    }
+    
+    getHDKey(hdValue) {
+        if (hdValue === null || hdValue === undefined) return 'hd_unknown';
+        const hd = String(hdValue).toLowerCase().trim();
+        if (this.isUnknownHealthText(hd)) return 'hd_unknown';
+        const gradeText = hd.replace(/^hd[\s\-_:]*/i, '').trim();
+        const exactMatch = gradeText.match(/^([a-e])(?:\b|[\s\-_(]|$)/);
+        if (exactMatch) return `hd_${exactMatch[1]}`;
+        const wordMatch = gradeText.match(/\b([a-e])\b/);
+        if (wordMatch) return `hd_${wordMatch[1]}`;
+        if (gradeText.includes('e')) return 'hd_e';
+        if (gradeText.includes('d')) return 'hd_d';
+        if (gradeText.includes('c')) return 'hd_c';
+        if (gradeText.includes('b')) return 'hd_b';
+        if (gradeText.includes('a')) return 'hd_a';
+        return 'hd_unknown';
+    }
+    
+    getEDKey(edValue) {
+        if (edValue === null || edValue === undefined) return 'ed_unknown';
+        const ed = String(edValue).toLowerCase().trim();
+        if (this.isUnknownHealthText(ed)) return 'ed_unknown';
+        if (ed.includes('0')) return 'ed_0';
+        if (ed.includes('1')) return 'ed_1';
+        if (ed.includes('2')) return 'ed_2';
+        if (ed.includes('3')) return 'ed_3';
+        return 'ed_unknown';
+    }
+    
+    getPLKey(plValue) {
+        if (plValue === null || plValue === undefined) return 'pl_unknown';
+        const pl = String(plValue).toLowerCase().trim();
+        if (this.isUnknownHealthText(pl)) return 'pl_unknown';
+        if (pl.includes('0')) return 'pl_0';
+        if (pl.includes('1')) return 'pl_1';
+        if (pl.includes('2')) return 'pl_2';
+        if (pl.includes('3')) return 'pl_3';
+        return 'pl_unknown';
+    }
+    
+    getEyesKey(eyesValue) {
+        if (eyesValue === null || eyesValue === undefined) return 'eyes_unknown';
+        const eyes = String(eyesValue).toLowerCase().trim();
+        if (this.isUnknownHealthText(eyes)) return 'eyes_unknown';
+        if (eyes.includes('vrij') || eyes.includes('free') || eyes.includes('frei')) return 'eyes_free';
+        if (eyes.includes('dist')) return 'eyes_dist';
+        return 'eyes_other';
+    }
+    
+    getDWLMKey(dwlmValue) {
+        if (dwlmValue === null || dwlmValue === undefined) return 'dwlm_unknown';
+        const dwlm = String(dwlmValue).toLowerCase().trim();
+        if (this.isUnknownHealthText(dwlm)) return 'dwlm_unknown';
+        if (dwlm.includes('dna')) return 'dwlm_dna_free';
+        if (dwlm.includes('ouders') || dwlm.includes('parents') || dwlm.includes('eltern')) return 'dwlm_parents_free';
+        if (dwlm.includes('drager') || dwlm.includes('carrier') || dwlm.includes('träger') || dwlm.includes('traeger')) return 'dwlm_carrier';
+        if (dwlm.includes('lijder') || dwlm.includes('affected') || dwlm.includes('betroffen')) return 'dwlm_affected';
+        return 'dwlm_unknown';
+    }
+    
+    getThyroidKey(thyroidValue) {
+        if (thyroidValue === null || thyroidValue === undefined) return 'thyroid_unknown';
+        const thyroid = String(thyroidValue).toLowerCase().trim();
+        if (this.isUnknownHealthText(thyroid)) return 'thyroid_unknown';
+        if (thyroid.includes('neg')) return 'thyroid_negative';
+        if (thyroid.includes('pos')) return 'thyroid_positive';
+        return 'thyroid_other';
+    }
+    
+    getLUWKey(luwValue) {
+        if (luwValue === null || luwValue === undefined) return 'luw_unknown';
+        const luw = String(luwValue).toLowerCase().trim();
+        if (this.isUnknownHealthText(luw)) return 'luw_unknown';
+        if (luw === '0' || luw === 'luw 0' || luw === 'lüw 0' || luw === 'ltv 0' || luw.includes('vrij') || luw.includes('free') || luw.includes('frei')) return 'luw_0';
+        if (luw === '1' || luw === 'luw 1' || luw === 'lüw 1' || luw === 'ltv 1') return 'luw_1';
+        if (luw === '2' || luw === 'luw 2' || luw === 'lüw 2' || luw === 'ltv 2') return 'luw_2';
+        if (luw === '3' || luw === 'luw 3' || luw === 'lüw 3' || luw === 'ltv 3') return 'luw_3';
+        const match = luw.match(/\b([0-3])\b/);
+        if (match) return `luw_${match[1]}`;
+        return 'luw_other';
+    }
+    
+    getHcPeKey(value, prefix) {
+        const unknownKey = `${prefix}_unknown`;
+        if (value === null || value === undefined) return unknownKey;
+        const normalized = String(value).toLowerCase().trim();
+        if (this.isUnknownHealthText(normalized)) return unknownKey;
+        if (normalized.includes('vrij') || normalized.includes('clear') || normalized.includes('free') || normalized.includes('frei')) {
+            return `${prefix}_free`;
+        }
+        if (normalized.includes('drager') || normalized.includes('carrier') || normalized.includes('träger') || normalized.includes('traeger')) {
+            return `${prefix}_carrier`;
+        }
+        if (normalized.includes('lijder') || normalized.includes('affected') || normalized.includes('betroffen')) {
+            return `${prefix}_affected`;
+        }
+        return unknownKey;
+    }
+    
+    updateHealthCounts(counts, ancestor) {
+        const inc = (key) => {
+            counts[key] = (counts[key] || 0) + 1;
+        };
+        
+        const dwlmVal = ancestor.dandyWalker !== undefined && ancestor.dandyWalker !== null && ancestor.dandyWalker !== ''
+            ? ancestor.dandyWalker
+            : ancestor.dandywalker;
+        const luwVal = ancestor.LUW !== undefined && ancestor.LUW !== null && ancestor.LUW !== ''
+            ? ancestor.LUW
+            : ancestor.luw;
+        const hcVal = ancestor.HC !== undefined && ancestor.HC !== null && ancestor.HC !== ''
+            ? ancestor.HC
+            : ancestor.hc;
+        const peVal = ancestor.PE !== undefined && ancestor.PE !== null && ancestor.PE !== ''
+            ? ancestor.PE
+            : ancestor.pe;
+        
+        inc(this.getHDKey(ancestor.heupdysplasie) || 'hd_unknown');
+        inc(this.getEDKey(ancestor.elleboogdysplasie) || 'ed_unknown');
+        inc(this.getPLKey(ancestor.patella) || 'pl_unknown');
+        inc(this.getEyesKey(ancestor.ogen) || 'eyes_unknown');
+        inc(this.getDWLMKey(dwlmVal) || 'dwlm_unknown');
+        inc(this.getThyroidKey(ancestor.schildklier) || 'thyroid_unknown');
+        inc(this.getLUWKey(luwVal) || 'luw_unknown');
+        inc(this.getHcPeKey(hcVal, 'hc') || 'hc_unknown');
+        inc(this.getHcPeKey(peVal, 'pe') || 'pe_unknown');
+    }
+    
+    async analyzeDogHealthInLine(dog) {
+        const analysis = {
+            dog,
+            father: null,
+            mother: null,
+            motherLine: { total: 0, counts: {} },
+            fatherLine: { total: 0, counts: {} },
+            avk: { avk6Gen: '0.00', avkUnique: 0, avkTotal: 0 },
+            coi: null
+        };
+        
+        this.getHealthAnalysisGroups().forEach(group => {
+            group.items.forEach(item => {
+                analysis.motherLine.counts[item.key] = 0;
+                analysis.fatherLine.counts[item.key] = 0;
+            });
+        });
+        
+        if (!dog) return analysis;
+        
+        await this.preloadAncestorsForDog(dog, 6);
+        
+        const vaderId = dog.vader_id !== undefined && dog.vader_id !== null ? dog.vader_id : dog.vaderId;
+        const moederId = dog.moeder_id !== undefined && dog.moeder_id !== null ? dog.moeder_id : dog.moederId;
+        
+        analysis.father = vaderId ? this.getCachedDogById(vaderId) : null;
+        analysis.mother = moederId ? this.getCachedDogById(moederId) : null;
+        
+        const motherAncestors = this.collectAncestorsForLine(moederId, 6, dog.id);
+        const fatherAncestors = this.collectAncestorsForLine(vaderId, 6, dog.id);
+        
+        for (const ancestor of motherAncestors) {
+            analysis.motherLine.total++;
+            this.updateHealthCounts(analysis.motherLine.counts, ancestor);
+        }
+        
+        for (const ancestor of fatherAncestors) {
+            analysis.fatherLine.total++;
+            this.updateHealthCounts(analysis.fatherLine.counts, ancestor);
+        }
+        
+        analysis.avk = this.calculateAVKFromCache(dog, 6);
+        analysis.coi = this.tryCalculateCOI(dog);
+        
+        return analysis;
+    }
+    
+    generateHealthAnalysisHTML(analysis) {
+        const tf = this.translateWithFallback.bind(this);
+        const esc = this.escapeHtml.bind(this);
+        const motherCounts = analysis?.motherLine?.counts || {};
+        const fatherCounts = analysis?.fatherLine?.counts || {};
+        const motherLineLabel = tf('motherLine', 'Moederlijn', 'Mother line', 'Mutterlinie');
+        const fatherLineLabel = tf('fatherLine', 'Vaderlijn', 'Father line', 'Vaterlinie');
+        const motherShort = this.currentLang === 'en' ? 'Mo' : 'M';
+        const fatherShort = this.currentLang === 'en' ? 'Fa' : 'V';
+        
+        const countClass = (count, tone) => {
+            if (!count || count <= 0) return '';
+            if (tone === 'good') return 'tone-good';
+            if (tone === 'warn') return 'tone-warn';
+            if (tone === 'bad') return 'tone-bad';
+            return 'tone-unknown';
+        };
+        
+        const cardsHTML = this.getHealthAnalysisGroups().map(group => {
+            const rowsHTML = group.items
+                .map(item => {
+                    const motherCount = motherCounts[item.key] || 0;
+                    const fatherCount = fatherCounts[item.key] || 0;
+                    if (item.hideIfZero && motherCount === 0 && fatherCount === 0) {
+                        return '';
+                    }
+                    const isUnknownRow = item.tone === 'unknown';
+                    return `
+                        <div class="sm-ha-card-row${isUnknownRow ? ' is-unknown' : ''}">
+                            <span class="sm-ha-row-label" title="${esc(item.label)}">${esc(item.label)}</span>
+                            <span class="sm-ha-count ${countClass(motherCount, item.tone)}">${motherCount}</span>
+                            <span class="sm-ha-count ${countClass(fatherCount, item.tone)}">${fatherCount}</span>
+                        </div>
+                    `;
+                })
+                .join('');
+            
+            return `
+                <section class="sm-ha-card" style="border-top-color: ${group.accent};">
+                    <div class="sm-ha-card-header">
+                        <span class="sm-ha-card-title" title="${esc(group.title)}">${esc(group.title)}</span>
+                        <span class="sm-ha-col-label mother" title="${esc(motherLineLabel)}">${motherShort}</span>
+                        <span class="sm-ha-col-label father" title="${esc(fatherLineLabel)}">${fatherShort}</span>
+                    </div>
+                    <div class="sm-ha-card-body">
+                        ${rowsHTML}
+                    </div>
+                </section>
+            `;
+        }).join('');
+        
+        return `<div class="sm-ha-cards-grid">${cardsHTML}</div>`;
+    }
+    
+    ensureHealthAnalysisStyles() {
+        if (document.getElementById('smHealthAnalysisStyles')) return;
+        
+        const style = document.createElement('style');
+        style.id = 'smHealthAnalysisStyles';
+        style.textContent = `
+            #healthAnalysisModalOverlay {
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.72);
+                z-index: 1120;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 10px;
+                overflow-y: auto;
+                animation: smHaFadeIn 0.2s ease-out;
+            }
+            
+            @keyframes smHaFadeIn {
+                from { opacity: 0; }
+                to { opacity: 1; }
+            }
+            
+            @keyframes smHaSlideUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            
+            .sm-ha-modal-container {
+                background: #ffffff;
+                border-radius: 12px;
+                width: min(420px, 100%);
+                max-height: 90vh;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+                box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+                animation: smHaSlideUp 0.22s ease-out;
+            }
+            
+            .sm-ha-header {
+                background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+                color: #ffffff;
+                padding: 10px 16px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                flex-shrink: 0;
+            }
+            
+            .sm-ha-title-wrap {
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+                flex: 1;
+            }
+            
+            .sm-ha-title {
+                margin: 0;
+                font-size: 1.02rem;
+                font-weight: 700;
+                line-height: 1.25;
+                display: flex;
+                align-items: center;
+                gap: 7px;
+                color: #ffffff;
+            }
+            
+            .sm-ha-subtitle {
+                font-size: 0.78rem;
+                color: rgba(255, 255, 255, 0.9);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                margin-top: 1px;
+            }
+            
+            .sm-ha-btn-close {
+                background: transparent;
+                border: none;
+                color: #ffffff;
+                font-size: 1.25rem;
+                line-height: 1;
+                padding: 4px 6px;
+                cursor: pointer;
+                opacity: 0.9;
+                border-radius: 6px;
+                transition: opacity 0.15s, background 0.15s;
+            }
+            
+            .sm-ha-btn-close:hover {
+                opacity: 1;
+                background: rgba(255, 255, 255, 0.18);
+            }
+            
+            .sm-ha-body {
+                padding: 12px;
+                overflow-y: auto;
+                flex: 1;
+                min-height: 0;
+                background: #ffffff;
+            }
+            
+            .sm-ha-top-strip {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                margin-bottom: 10px;
+            }
+            
+            .sm-ha-kpi-group {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 8px;
+            }
+            
+            .sm-ha-kpi-group.cols-1 {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            
+            .sm-ha-kpi-box {
+                background: #f8f9fa;
+                border: 1px solid #dee2e6;
+                border-radius: 8px;
+                padding: 6px 8px;
+                text-align: center;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                min-width: 0;
+            }
+            
+            .sm-ha-kpi-label {
+                font-size: 0.68rem;
+                font-weight: 600;
+                color: #6c757d;
+                line-height: 1.15;
+                margin-bottom: 2px;
+            }
+            
+            .sm-ha-kpi-value {
+                font-size: 0.98rem;
+                font-weight: 700;
+                color: #212529;
+                line-height: 1.2;
+                font-variant-numeric: tabular-nums;
+            }
+            
+            .sm-ha-summary-box {
+                background: #eef6ff;
+                border: 1px solid #cfe2ff;
+                border-radius: 8px;
+                padding: 6px 10px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                gap: 2px;
+                min-width: 0;
+                font-size: 0.78rem;
+                color: #084298;
+            }
+            
+            .sm-ha-summary-title {
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                line-height: 1.25;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            
+            .sm-ha-summary-meta {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                font-size: 0.74rem;
+                color: #1f4f82;
+            }
+            
+            .sm-ha-section-bar {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 8px;
+                padding-bottom: 4px;
+                border-bottom: 2px solid #e9ecef;
+                flex-wrap: wrap;
+            }
+            
+            .sm-ha-section-title {
+                margin: 0;
+                font-size: 0.92rem;
+                font-weight: 700;
+                color: #343a40;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+            
+            .sm-ha-line-legend {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-size: 0.73rem;
+                font-weight: 600;
+                color: #495057;
+            }
+            
+            .sm-ha-legend-chip {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+            }
+            
+            .sm-ha-legend-badge {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 18px;
+                height: 18px;
+                padding: 0 4px;
+                border-radius: 4px;
+                font-size: 0.68rem;
+                font-weight: 700;
+            }
+            
+            .sm-ha-legend-badge.mother {
+                background: #fce4ec;
+                color: #ad1457;
+            }
+            
+            .sm-ha-legend-badge.father {
+                background: #e3f2fd;
+                color: #0d47a1;
+            }
+            
+            .sm-ha-cards-grid {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            
+            .sm-ha-card {
+                background: #ffffff;
+                border: 1px solid #dee2e6;
+                border-top: 3px solid #6c757d;
+                border-radius: 8px;
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+            }
+            
+            .sm-ha-card-header {
+                background: #f8f9fa;
+                border-bottom: 1px solid #e9ecef;
+                padding: 4px 8px;
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 44px 44px;
+                align-items: center;
+                gap: 4px;
+                font-size: 0.74rem;
+                font-weight: 700;
+                color: #212529;
+            }
+            
+            .sm-ha-card-title {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            
+            .sm-ha-col-label {
+                text-align: center;
+                font-size: 0.68rem;
+                font-weight: 700;
+                border-radius: 4px;
+                padding: 1px 0;
+            }
+            
+            .sm-ha-col-label.mother {
+                background: #fce4ec;
+                color: #ad1457;
+            }
+            
+            .sm-ha-col-label.father {
+                background: #e3f2fd;
+                color: #0d47a1;
+            }
+            
+            .sm-ha-card-body {
+                display: flex;
+                flex-direction: column;
+            }
+            
+            .sm-ha-card-row {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 44px 44px;
+                align-items: center;
+                gap: 4px;
+                padding: 2.5px 8px;
+                border-bottom: 1px solid #f1f3f5;
+                font-size: 0.74rem;
+                line-height: 1.25;
+            }
+            
+            .sm-ha-card-row:last-child {
+                border-bottom: none;
+            }
+            
+            .sm-ha-card-row.is-unknown {
+                background: #fafbfc;
+                color: #6c757d;
+            }
+            
+            .sm-ha-row-label {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            
+            .sm-ha-count {
+                text-align: center;
+                font-variant-numeric: tabular-nums;
+                font-weight: 600;
+                border-radius: 4px;
+                padding: 1px 4px;
+                font-size: 0.73rem;
+                color: #adb5bd;
+            }
+            
+            .sm-ha-count.tone-good {
+                background: #d1e7dd;
+                color: #0f5132;
+            }
+            
+            .sm-ha-count.tone-warn {
+                background: #fff3cd;
+                color: #664d03;
+            }
+            
+            .sm-ha-count.tone-bad {
+                background: #f8d7da;
+                color: #842029;
+            }
+            
+            .sm-ha-count.tone-unknown {
+                background: #e9ecef;
+                color: #495057;
+            }
+            
+            .sm-ha-footer {
+                background: #f8f9fa;
+                border-top: 1px solid #dee2e6;
+                padding: 8px 16px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 10px;
+                flex-wrap: wrap;
+                flex-shrink: 0;
+            }
+            
+            .sm-ha-footer-totals {
+                font-size: 0.76rem;
+                color: #495057;
+            }
+            
+            .sm-ha-footer .btn {
+                min-width: 110px;
+                padding: 5px 18px;
+                font-size: 0.88rem;
+            }
+            
+            .sm-ha-state-box {
+                padding: 36px 16px;
+                text-align: center;
+            }
+            
+            @media (min-width: 768px) {
+                .sm-ha-modal-container {
+                    width: min(940px, 95vw);
+                    max-height: 92vh;
+                }
+                
+                .sm-ha-top-strip {
+                    flex-direction: row;
+                    align-items: stretch;
+                }
+                
+                .sm-ha-kpi-group {
+                    flex: 0 0 360px;
+                }
+                
+                .sm-ha-kpi-group.cols-1 {
+                    flex: 0 0 150px;
+                }
+                
+                .sm-ha-summary-box {
+                    flex: 1;
+                }
+                
+                .sm-ha-cards-grid {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 9px;
+                }
+            }
+            
+            @media (min-width: 1024px) {
+                .sm-ha-modal-container {
+                    width: min(1240px, 96vw);
+                    max-height: 94vh;
+                }
+                
+                .sm-ha-body {
+                    padding: 10px 14px;
+                }
+                
+                .sm-ha-kpi-group {
+                    flex: 0 0 390px;
+                }
+                
+                .sm-ha-kpi-group.cols-1 {
+                    flex: 0 0 170px;
+                }
+                
+                .sm-ha-cards-grid {
+                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                    gap: 9px;
+                }
+                
+                .sm-ha-card-header {
+                    padding: 4px 9px;
+                }
+                
+                .sm-ha-card-row {
+                    padding: 2.5px 9px;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+    
+    closeHealthAnalysisModal() {
+        this._activeHealthAnalysisRequestId = (this._activeHealthAnalysisRequestId || 0) + 1;
+        const overlay = document.getElementById('healthAnalysisModalOverlay');
+        if (overlay && overlay.parentNode) {
+            overlay.parentNode.removeChild(overlay);
+        }
+    }
+    
+    async showHealthAnalysisModal(dogId, dogName = '') {
+        this.ensureHealthAnalysisStyles();
+        
+        const existingOverlay = document.getElementById('healthAnalysisModalOverlay');
+        if (existingOverlay && existingOverlay.parentNode) {
+            existingOverlay.parentNode.removeChild(existingOverlay);
+        }
+        
+        const requestId = (this._activeHealthAnalysisRequestId || 0) + 1;
+        this._activeHealthAnalysisRequestId = requestId;
+        
+        const tf = this.translateWithFallback.bind(this);
+        const esc = this.escapeHtml.bind(this);
+        
+        const titleLabel = tf('healthAnalysis', 'Gezondheidsanalyse', 'Health analysis', 'Gesundheitsanalyse');
+        const loadingLabel = tf('loadingHealthAnalysis', 'Gezondheidsanalyse laden...', 'Loading health analysis...', 'Gesundheitsanalyse wird geladen...');
+        const closeLabel = tf('closePopup', 'Sluiten', 'Close', 'Schließen');
+        
+        const overlay = document.createElement('div');
+        overlay.id = 'healthAnalysisModalOverlay';
+        overlay.innerHTML = `
+            <div class="sm-ha-modal-container" role="dialog" aria-modal="true" aria-label="${esc(titleLabel)}">
+                <div class="sm-ha-header">
+                    <div class="sm-ha-title-wrap">
+                        <h5 class="sm-ha-title">
+                            <i class="bi bi-heart-pulse-fill"></i>
+                            <span>${esc(titleLabel)}</span>
+                        </h5>
+                        <div class="sm-ha-subtitle">${esc(dogName || '')}</div>
+                    </div>
+                    <button type="button" class="sm-ha-btn-close health-analysis-modal-close" aria-label="${esc(closeLabel)}">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+                <div class="sm-ha-body" id="healthAnalysisModalBody">
+                    <div class="sm-ha-state-box">
+                        <div class="spinner-border text-info" role="status">
+                            <span class="visually-hidden">${esc(loadingLabel)}</span>
+                        </div>
+                        <p class="mt-3 mb-0 text-muted">${esc(loadingLabel)}</p>
+                    </div>
+                </div>
+                <div class="sm-ha-footer" id="healthAnalysisModalFooter">
+                    <div class="sm-ha-footer-totals">&nbsp;</div>
+                    <button type="button" class="btn btn-secondary health-analysis-modal-close">
+                        <i class="bi bi-x-circle me-1"></i> ${esc(closeLabel)}
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(overlay);
+        
+        try {
+            const dog = await this.getDogDetails(dogId);
+            if (this._activeHealthAnalysisRequestId !== requestId) return;
+            
+            const bodyEl = document.getElementById('healthAnalysisModalBody');
+            const footerEl = document.getElementById('healthAnalysisModalFooter');
+            const subtitleEl = overlay.querySelector('.sm-ha-subtitle');
+            
+            if (!dog) {
+                if (bodyEl) {
+                    bodyEl.innerHTML = `
+                        <div class="sm-ha-state-box text-danger">
+                            <i class="bi bi-exclamation-triangle-fill fs-2"></i>
+                            <p class="mt-2 mb-0">${esc(tf('healthAnalysisError', 'Fout bij laden gezondheidsanalyse', 'Error loading health analysis', 'Fehler beim Laden der Gesundheitsanalyse'))}</p>
+                        </div>
+                    `;
+                }
+                return;
+            }
+            
+            const displayDogName = dog.naam ? `${dog.naam}${dog.kennelnaam ? ` (${dog.kennelnaam})` : ''}` : (dogName || '?');
+            if (subtitleEl) {
+                subtitleEl.textContent = displayDogName;
+            }
+            
+            const analysis = await this.analyzeDogHealthInLine(dog);
+            if (this._activeHealthAnalysisRequestId !== requestId) return;
+            
+            const motherTotal = analysis.motherLine.total;
+            const fatherTotal = analysis.fatherLine.total;
+            const motherLineLabel = tf('motherLine', 'Moederlijn', 'Mother line', 'Mutterlinie');
+            const fatherLineLabel = tf('fatherLine', 'Vaderlijn', 'Father line', 'Vaterlinie');
+            const motherShort = this.currentLang === 'en' ? 'Mo' : 'M';
+            const fatherShort = this.currentLang === 'en' ? 'Fa' : 'V';
+            const totalAncestorsLabel = tf('totalAncestors', 'Totaal voorouders', 'Total ancestors', 'Vorfahren gesamt');
+            const unknownLabel = tf('unknown', 'Onbekend', 'Unknown', 'Unbekannt');
+            
+            const fatherLabel = analysis.father?.naam || unknownLabel;
+            const motherLabel = analysis.mother?.naam || unknownLabel;
+            const parentsSummary = `${fatherLabel} × ${motherLabel}`;
+            
+            const kpiHTML = `
+                <div class="sm-ha-kpi-group">
+                    <div class="sm-ha-kpi-box">
+                        <div class="sm-ha-kpi-label">${esc(tf('coi6Gen', 'COI 6 Gen', 'COI 6 Gen', 'COI 6 Gen'))}</div>
+                        <div class="sm-ha-kpi-value" id="smHaCoi6Value" style="color: ${analysis.coi ? this.getCOIColor(analysis.coi.coi6Gen) : '#6c757d'} !important;">${analysis.coi ? `${esc(analysis.coi.coi6Gen)}%` : '...'}</div>
+                    </div>
+                    <div class="sm-ha-kpi-box">
+                        <div class="sm-ha-kpi-label">${esc(tf('coiAllGen', 'COI Alle Gen', 'COI All Gen', 'COI Alle Gen'))}</div>
+                        <div class="sm-ha-kpi-value" id="smHaCoiAllValue" style="color: ${analysis.coi ? '#212529' : '#6c757d'};">${analysis.coi ? `${esc(analysis.coi.coiAllGen)}%` : '...'}</div>
+                    </div>
+                    <div class="sm-ha-kpi-box"${analysis.avk.avkTotal > 0 ? ` title="${esc(analysis.avk.avkUnique)}/${esc(analysis.avk.avkTotal)}"` : ''}>
+                        <div class="sm-ha-kpi-label">${esc(tf('avk6Gen', 'AVK 6 Gen', 'AVK 6 Gen', 'AVK 6 Gen'))}</div>
+                        <div class="sm-ha-kpi-value">${esc(analysis.avk.avk6Gen)}%</div>
+                    </div>
+                </div>
+            `;
+            
+            const noAncestorsBanner = (motherTotal === 0 && fatherTotal === 0) ? `
+                <div class="alert alert-light border small text-muted py-2 px-3 mb-2">
+                    <i class="bi bi-info-circle me-1"></i>
+                    ${esc(tf('noAncestorsFound', 'Geen voorouders gevonden voor deze hond', 'No ancestors found for this dog', 'Keine Vorfahren für diesen Hund gefunden'))}
+                </div>
+            ` : '';
+            
+            if (bodyEl) {
+                bodyEl.innerHTML = `
+                    <div class="sm-ha-top-strip">
+                        ${kpiHTML}
+                        <div class="sm-ha-summary-box">
+                            <div class="sm-ha-summary-title">
+                                <i class="bi bi-diagram-3"></i>
+                                <span>${esc(parentsSummary)}</span>
+                            </div>
+                            <div class="sm-ha-summary-meta">
+                                <span>${esc(totalAncestorsLabel)} (6 gen): <strong>${esc(motherLineLabel)}: ${motherTotal}</strong> · <strong>${esc(fatherLineLabel)}: ${fatherTotal}</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    ${noAncestorsBanner}
+                    <div class="sm-ha-section-bar">
+                        <h6 class="sm-ha-section-title">
+                            <i class="bi bi-heart-pulse text-danger"></i>
+                            <span>${esc(tf('healthInLine', 'Gezondheid in de lijn (6 generaties)', 'Health in the line (6 generations)', 'Gesundheit in der Linie (6 Generationen)'))}</span>
+                        </h6>
+                        <div class="sm-ha-line-legend">
+                            <span class="sm-ha-legend-chip">
+                                <span class="sm-ha-legend-badge mother">${motherShort}</span>
+                                <span>${esc(motherLineLabel)} (${motherTotal})</span>
+                            </span>
+                            <span class="sm-ha-legend-chip">
+                                <span class="sm-ha-legend-badge father">${fatherShort}</span>
+                                <span>${esc(fatherLineLabel)} (${fatherTotal})</span>
+                            </span>
+                        </div>
+                    </div>
+                    ${this.generateHealthAnalysisHTML(analysis)}
+                `;
+            }
+            
+            if (footerEl) {
+                footerEl.innerHTML = `
+                    <div class="sm-ha-footer-totals">
+                        ${esc(totalAncestorsLabel)}: <strong>${esc(motherLineLabel)} ${motherTotal}</strong> · <strong>${esc(fatherLineLabel)} ${fatherTotal}</strong>
+                    </div>
+                    <button type="button" class="btn btn-secondary health-analysis-modal-close">
+                        <i class="bi bi-x-circle me-1"></i> ${esc(closeLabel)}
+                    </button>
+                `;
+            }
+            
+            if (!analysis.coi) {
+                this.calculateCOIAsync(dog).then(coiResult => {
+                    if (this._activeHealthAnalysisRequestId !== requestId) return;
+                    const coi6El = document.getElementById('smHaCoi6Value');
+                    const coiAllEl = document.getElementById('smHaCoiAllValue');
+                    if (coiResult) {
+                        if (coi6El) {
+                            coi6El.textContent = `${coiResult.coi6Gen}%`;
+                            coi6El.style.color = this.getCOIColor(coiResult.coi6Gen);
+                        }
+                        if (coiAllEl) {
+                            coiAllEl.textContent = `${coiResult.coiAllGen}%`;
+                            coiAllEl.style.color = '#212529';
+                        }
+                    } else {
+                        if (coi6El) coi6El.textContent = '-';
+                        if (coiAllEl) coiAllEl.textContent = '-';
+                    }
+                });
+            }
+        } catch (error) {
+            if (this._activeHealthAnalysisRequestId !== requestId) return;
+            console.error('SearchManager: Fout bij laden gezondheidsanalyse:', error);
+            const bodyEl = document.getElementById('healthAnalysisModalBody');
+            if (bodyEl) {
+                bodyEl.innerHTML = `
+                    <div class="sm-ha-state-box text-danger">
+                        <i class="bi bi-exclamation-triangle-fill fs-2"></i>
+                        <p class="mt-2 mb-0">${esc(tf('healthAnalysisError', 'Fout bij laden gezondheidsanalyse', 'Error loading health analysis', 'Fehler beim Laden der Gesundheitsanalyse'))}: ${esc(error.message || '')}</p>
+                    </div>
+                `;
+            }
         }
     }
     
