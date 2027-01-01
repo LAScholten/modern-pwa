@@ -18,6 +18,9 @@ class ReuTeefCombinatie {
         // Tom Select instances
         this.teefTomSelect = null;
         this.reuTomSelect = null;
+        this.teefRequestId = 0;
+        this.reuRequestId = 0;
+        this._dropdownListeners = [];
         
         // Supabase client
         this.supabase = null;
@@ -467,49 +470,301 @@ class ReuTeefCombinatie {
     }
     
     /**
-     * Haal honden op met filter op geslacht voor Tom Select
-     * DIRECTE DATABASE ZOEKOPDRACHT (zoals in NestAankondigingen)
+     * Normaliseer zoektekst (lowercase, zonder accenten, dubbele spaties samengevoegd)
      */
-    async getDogsByGender(gender, searchTerm = '', page = 1, pageSize = 100) {
+    normalizeSearchText(value) {
+        if (!value) return '';
+        return String(value)
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    /**
+     * Maak zoekterm veilig voor PostgREST .or() filters
+     */
+    sanitizePostgrestTerm(value) {
+        if (!value) return '';
+        return String(value)
+            .replace(/[,()%*\\]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    /**
+     * Geef toegestane database-varianten voor een geslacht terug
+     */
+    getGenderVariants(gender) {
+        const normalized = String(gender || '').trim().toLowerCase();
+        if (normalized === 'teven' || normalized === 'teef' || normalized === 'female' || normalized === 'vrouwelijk') {
+            return ['teven', 'Teven', 'TEVEN', 'teef', 'Teef', 'TEEF', 'female', 'Female', 'FEMALE', 'vrouwelijk', 'Vrouwelijk', 'VROUWELIJK'];
+        }
+        if (normalized === 'reuen' || normalized === 'reu' || normalized === 'male' || normalized === 'mannelijk') {
+            return ['reuen', 'Reuen', 'REUEN', 'reu', 'Reu', 'REU', 'male', 'Male', 'MALE', 'mannelijk', 'Mannelijk', 'MANNELIJK'];
+        }
+        return [gender];
+    }
+
+    /**
+     * Bouw een PostgREST OR-filter voor enkelvoudige en meervoudige zoektermen
+     */
+    buildSearchOrFilter(searchTerm, useNormalized = true) {
+        const sanitizedRaw = this.sanitizePostgrestTerm(searchTerm);
+        const searchValue = useNormalized ? this.normalizeSearchText(sanitizedRaw) : sanitizedRaw.toLowerCase();
+        if (!searchValue || searchValue.length < 2) return null;
+
+        const nameCol = useNormalized ? 'naam_norm' : 'naam';
+        const kennelCol = useNormalized ? 'kennelnaam_norm' : 'kennelnaam';
+        const words = searchValue.split(/\s+/).filter(word => word.length > 0);
+
+        if (words.length <= 1) {
+            const term = words[0] || searchValue;
+            const conditions = [
+                `${nameCol}.ilike.%${term}%`,
+                `${kennelCol}.ilike.%${term}%`
+            ];
+            if (sanitizedRaw) {
+                conditions.push(`stamboomnr.ilike.%${sanitizedRaw}%`);
+            }
+            return conditions.join(',');
+        }
+
+        const conditions = [
+            `${nameCol}.ilike.%${searchValue}%`,
+            `${kennelCol}.ilike.%${searchValue}%`
+        ];
+        if (sanitizedRaw) {
+            conditions.push(`stamboomnr.ilike.%${sanitizedRaw}%`);
+        }
+
+        const firstWord = words[0];
+        const restWords = words.slice(1).join(' ');
+        conditions.push(`and(${nameCol}.ilike.%${firstWord}%,${kennelCol}.ilike.%${restWords}%)`);
+        conditions.push(`and(${kennelCol}.ilike.%${firstWord}%,${nameCol}.ilike.%${restWords}%)`);
+
+        const naamConditions = words.map(w => `${nameCol}.ilike.%${w}%`).join(',');
+        conditions.push(`and(${naamConditions})`);
+
+        const kennelConditions = words.map(w => `${kennelCol}.ilike.%${w}%`).join(',');
+        conditions.push(`and(${kennelConditions})`);
+
+        return conditions.join(',');
+    }
+
+    /**
+     * Voer hond-zoekopdracht uit op opgegeven tabel/view
+     */
+    async queryDogsByGenderSource(supabase, source, genderVariants, orFilter, from, to, exactGender = null) {
+        let query = supabase
+            .from(source)
+            .select('*', { count: 'exact' });
+
+        if (exactGender) {
+            query = query.eq('geslacht', exactGender);
+        } else {
+            query = query.in('geslacht', genderVariants);
+        }
+
+        if (orFilter) {
+            query = query.or(orFilter);
+        }
+
+        return await query
+            .order('naam')
+            .range(from, to);
+    }
+
+    /**
+     * Haal honden op met filter op geslacht voor Tom Select
+     * Gebruikt honden_normalized voor accent-ongevoelig zoeken, met fallback naar exacte geslachtswaarde en honden
+     */
+    async getDogsByGender(gender, searchTerm = '', page = 1, pageSize = 250) {
         try {
-            console.log(`🔍 ${gender} ophalen - Zoekterm: "${searchTerm}"`);
+            const trimmedSearch = String(searchTerm || '').trim();
+            console.log(`🔍 ${gender} ophalen - Zoekterm: "${trimmedSearch}"`);
             
             const supabase = this.getSupabase();
             if (!supabase) {
                 console.error('❌ Geen Supabase client');
-                return { data: [], total: 0 };
+                return { data: [], total: 0, error: new Error('Geen Supabase client') };
             }
-            
-            let query = supabase
-                .from('honden')
-                .select('*', { count: 'exact' })
-                .eq('geslacht', gender);
-            
-            if (searchTerm && searchTerm.length >= 2) {
-                query = query.or(`naam.ilike.%${searchTerm}%,kennelnaam.ilike.%${searchTerm}%,stamboomnr.ilike.%${searchTerm}%`);
-            }
-            
+
+            const genderVariants = this.getGenderVariants(gender);
             const from = (page - 1) * pageSize;
             const to = from + pageSize - 1;
+            const normalizedFilter = trimmedSearch.length >= 2
+                ? this.buildSearchOrFilter(trimmedSearch, true)
+                : null;
             
-            const { data, error, count } = await query
-                .order('naam')
-                .range(from, to);
+            let { data, error, count } = await this.queryDogsByGenderSource(
+                supabase,
+                'honden_normalized',
+                genderVariants,
+                normalizedFilter,
+                from,
+                to
+            );
+
+            // Fallback als geslacht een Postgres enum is die varianten zoals 'Teven'/'teef' weigert
+            if (error) {
+                console.warn('⚠️ honden_normalized (.in) fout, probeer exact geslacht:', error);
+                ({ data, error, count } = await this.queryDogsByGenderSource(
+                    supabase,
+                    'honden_normalized',
+                    genderVariants,
+                    normalizedFilter,
+                    from,
+                    to,
+                    gender
+                ));
+            }
+
+            // Fallback naar reguliere tabel als de view niet beschikbaar is
+            if (error) {
+                console.warn('⚠️ honden_normalized fout, val terug op honden:', error);
+                const fallbackFilter = trimmedSearch.length >= 2
+                    ? this.buildSearchOrFilter(trimmedSearch, false)
+                    : null;
+                ({ data, error, count } = await this.queryDogsByGenderSource(
+                    supabase,
+                    'honden',
+                    genderVariants,
+                    fallbackFilter,
+                    from,
+                    to
+                ));
+
+                if (error) {
+                    console.warn('⚠️ honden (.in) fout, probeer exact geslacht:', error);
+                    ({ data, error, count } = await this.queryDogsByGenderSource(
+                        supabase,
+                        'honden',
+                        genderVariants,
+                        fallbackFilter,
+                        from,
+                        to,
+                        gender
+                    ));
+                }
+            }
             
             if (error) {
                 console.error('❌ Database error:', error);
-                return { data: [], total: 0 };
+                return { data: [], total: 0, error };
             }
             
             console.log(`✅ ${data?.length || 0} ${gender} gevonden (totaal: ${count || 0})`);
             return { 
                 data: data || [], 
-                total: count || 0 
+                total: count || (data ? data.length : 0) 
             };
             
         } catch (error) {
             console.error(`❌ Fout bij ophalen ${gender}:`, error);
-            return { data: [], total: 0 };
+            return { data: [], total: 0, error };
+        }
+    }
+
+    /**
+     * Werk de statustekst (aantal gevonden honden) onder de dropdown bij
+     */
+    updateSearchStatus(elementId, text, isError = false) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        el.textContent = text;
+        el.classList.toggle('text-danger', !!isError);
+        el.classList.toggle('text-muted', !isError);
+    }
+
+    /**
+     * Formatteer geslachtlabel voor weergave in de dropdown
+     */
+    formatGenderLabel(geslacht, fallbackType = '') {
+        const normalized = String(geslacht || fallbackType || '').trim().toLowerCase();
+        if (normalized === 'teven' || normalized === 'teef' || normalized === 'female' || normalized === 'vrouwelijk') {
+            return this.t('genderTeef');
+        }
+        if (normalized === 'reuen' || normalized === 'reu' || normalized === 'male' || normalized === 'mannelijk') {
+            return this.t('genderReu');
+        }
+        return this.t('unknown');
+    }
+
+    /**
+     * Formatteer de resultaatmelding voor onder het zoekveld
+     */
+    formatResultCountText(gender, shownCount, totalCount) {
+        const isTeef = gender === 'teven';
+        if (shownCount === 0) {
+            if (this.currentLang === 'en') {
+                return isTeef ? 'No females found' : 'No males found';
+            }
+            if (this.currentLang === 'de') {
+                return isTeef ? 'Keine Hündinnen gefunden' : 'Keine Rüden gefunden';
+            }
+            return isTeef ? 'Geen teven gevonden' : 'Geen reuen gevonden';
+        }
+        const total = Math.max(shownCount, Number(totalCount) || 0);
+        if (this.currentLang === 'en') {
+            const label = isTeef ? (total === 1 ? 'female' : 'females') : (total === 1 ? 'male' : 'males');
+            return total > shownCount ? `${shownCount} of ${total} ${label} shown` : `${total} ${label} found`;
+        }
+        if (this.currentLang === 'de') {
+            const label = isTeef ? (total === 1 ? 'Hündin' : 'Hündinnen') : (total === 1 ? 'Rüde' : 'Rüden');
+            return total > shownCount ? `${shownCount} von ${total} ${label} angezeigt` : `${total} ${label} gefunden`;
+        }
+        const label = isTeef ? (total === 1 ? 'teef' : 'teven') : (total === 1 ? 'reu' : 'reuen');
+        return total > shownCount ? `${shownCount} van ${total} ${label} getoond` : `${total} ${label} gevonden`;
+    }
+
+    /**
+     * Sla opgehaalde honden op in cache en zet ze om naar Tom Select opties
+     */
+    formatDogsForTomSelect(dogs, fallbackType = '') {
+        return (dogs || []).map(hond => {
+            if (!this.allHonden.find(d => Number(d.id) === Number(hond.id))) {
+                this.allHonden.push(hond);
+            }
+            this.hondenCache.set(hond.id, hond);
+            this.hondenCache.set(Number(hond.id), hond);
+            if (hond.stamboomnr) {
+                this.hondenCache.set(hond.stamboomnr, hond);
+            }
+
+            const genderLabel = this.formatGenderLabel(hond.geslacht, fallbackType);
+            const metaParts = [hond.stamboomnr || '-'];
+            if (hond.ras) metaParts.push(hond.ras);
+            if (genderLabel) metaParts.push(genderLabel);
+
+            return {
+                id: hond.id,
+                naam: hond.naam || 'Onbekend',
+                kennelnaam: hond.kennelnaam || '',
+                stamboomnr: hond.stamboomnr || '-',
+                ras: hond.ras || '',
+                geslacht: hond.geslacht || fallbackType,
+                displayName: `${hond.naam || 'Onbekend'}${hond.kennelnaam ? ' (' + hond.kennelnaam + ')' : ''}`,
+                displayWithPedigree: `
+                    <div class="d-flex flex-column">
+                        <span class="fw-bold">${this.escapeHtml(hond.naam || 'Onbekend')}${hond.kennelnaam ? ' (' + this.escapeHtml(hond.kennelnaam) + ')' : ''}</span>
+                        <small class="text-muted">${this.escapeHtml(metaParts.join(' • '))}</small>
+                    </div>
+                `
+            };
+        });
+    }
+
+    /**
+     * Verwijder oude niet-geselecteerde opties uit een Tom Select instantie
+     */
+    clearUnselectedTomSelectOptions(instance) {
+        if (!instance || typeof instance.clearOptions !== 'function') return;
+        const selectedValues = new Set((instance.items || []).map(val => String(val)));
+        instance.clearOptions((option) => selectedValues.has(String(option.id)));
+        if (typeof instance.clearCache === 'function') {
+            instance.clearCache();
         }
     }
     
@@ -537,6 +792,97 @@ class ReuTeefCombinatie {
     }
     
     /**
+     * Bepaal de beste parent voor de Tom Select dropdown (buiten .card/.modal-dialog, binnen bootstrap modal focus trap)
+     */
+    getDropdownParent() {
+        return document.getElementById('breedingPlanModal') || document.body || 'body';
+    }
+
+    /**
+     * Positioneer een open Tom Select dropdown exact bij het invoerveld zonder afgeknipt te worden
+     */
+    positionRtcDropdown(instance) {
+        if (!instance || !instance.isOpen || !instance.dropdown || !instance.control) return;
+        const rect = instance.control.getBoundingClientRect();
+        if (rect.width === 0 && rect.height === 0) return;
+
+        const dropdown = instance.dropdown;
+        const contentEl = dropdown.querySelector ? dropdown.querySelector('.ts-dropdown-content') : null;
+        const viewportH = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 800;
+        const spaceBelow = viewportH - rect.bottom - 16;
+        const spaceAbove = rect.top - 16;
+
+        dropdown.style.position = 'fixed';
+        dropdown.style.left = `${Math.round(rect.left)}px`;
+        dropdown.style.width = `${Math.round(rect.width)}px`;
+        dropdown.style.zIndex = '2060';
+
+        if (spaceBelow < 180 && spaceAbove > spaceBelow) {
+            const maxH = Math.min(360, Math.max(140, Math.floor(spaceAbove - 8)));
+            if (contentEl) {
+                contentEl.style.maxHeight = `${maxH}px`;
+                contentEl.style.overflowY = 'auto';
+            }
+            const dropdownHeight = Math.min(dropdown.offsetHeight || maxH, maxH);
+            dropdown.style.top = `${Math.max(8, Math.round(rect.top - dropdownHeight - 4))}px`;
+        } else {
+            const maxH = Math.min(360, Math.max(160, Math.floor(spaceBelow)));
+            if (contentEl) {
+                contentEl.style.maxHeight = `${maxH}px`;
+                contentEl.style.overflowY = 'auto';
+            }
+            dropdown.style.top = `${Math.round(rect.bottom + 4)}px`;
+        }
+    }
+
+    /**
+     * Verwijder eerder gekoppelde reposition-listeners
+     */
+    cleanupDropdownListeners() {
+        (this._dropdownListeners || []).forEach(({ target, event, handler, options }) => {
+            if (target && typeof target.removeEventListener === 'function') {
+                target.removeEventListener(event, handler, options);
+            }
+        });
+        this._dropdownListeners = [];
+    }
+
+    /**
+     * Koppel reposition-logica aan een Tom Select instantie zodat de dropdown altijd volledig zichtbaar blijft
+     */
+    attachDropdownPositioning(instance) {
+        if (!instance) return;
+        if (instance.dropdown && instance.dropdown.classList) {
+            instance.dropdown.classList.add('rtc-ts-dropdown');
+        }
+        instance.positionDropdown = () => this.positionRtcDropdown(instance);
+
+        const reposition = () => {
+            if (instance.isOpen) {
+                this.positionRtcDropdown(instance);
+            }
+        };
+
+        if (typeof instance.on === 'function') {
+            instance.on('dropdown_open', () => {
+                this.positionRtcDropdown(instance);
+                setTimeout(reposition, 0);
+            });
+            instance.on('type', () => setTimeout(reposition, 0));
+        }
+
+        if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+            const scrollOpts = { passive: true, capture: true };
+            window.addEventListener('scroll', reposition, scrollOpts);
+            window.addEventListener('resize', reposition, { passive: true });
+            this._dropdownListeners.push(
+                { target: window, event: 'scroll', handler: reposition, options: scrollOpts },
+                { target: window, event: 'resize', handler: reposition, options: { passive: true } }
+            );
+        }
+    }
+    
+    /**
      * Maak Tom Select voor teven (moeder)
      */
     async initMotherTomSelect(initialValue = null) {
@@ -556,59 +902,61 @@ class ReuTeefCombinatie {
             labelField: 'displayName',
             searchField: ['naam', 'kennelnaam', 'stamboomnr'],
             create: false,
-            maxOptions: 100,
+            maxOptions: 250,
             maxItems: 1,
             placeholder: this.t('typeToSearch'),
+            dropdownParent: this.getDropdownParent(),
             loadThrottle: 300,
             preload: false,
-            load: (query, callback) => {
-                if (query.length < 2) {
+            shouldLoad: (query) => String(query || '').trim().length >= 2,
+            // Laat de server-resultaten altijd door (accenten / meerdere woorden)
+            score: () => () => 1,
+            load: async (query, callback) => {
+                const trimmedQuery = String(query || '').trim();
+                if (trimmedQuery.length < 2) {
+                    this.updateSearchStatus('teefSearchStatus', this.t('typeToSearch'));
                     callback([]);
                     return;
                 }
                 
-                if (this.searchTimeout) {
-                    clearTimeout(this.searchTimeout);
-                }
-                
-                this.searchTimeout = setTimeout(async () => {
-                    console.log('🔍 Zoeken naar teef:', query);
-                    const result = await this.getDogsByGender('teven', query, 1, 100);
+                const requestId = ++this.teefRequestId;
+                this.updateSearchStatus('teefSearchStatus', this.t('loading'));
+                try {
+                    console.log('🔍 Zoeken naar teef:', trimmedQuery);
+                    const result = await this.getDogsByGender('teven', trimmedQuery, 1, 250);
                     
-                    // Bewaar voor later gebruik (stamboom)
-                    result.data.forEach(hond => {
-                        if (!this.allHonden.find(d => Number(d.id) === Number(hond.id))) {
-                            this.allHonden.push(hond);
-                        }
-                        this.hondenCache.set(hond.id, hond);
-                        if (hond.stamboomnr) {
-                            this.hondenCache.set(hond.stamboomnr, hond);
-                        }
-                    });
+                    // Negeer verouderde antwoorden
+                    if (requestId !== this.teefRequestId) {
+                        callback();
+                        return;
+                    }
                     
-                    const items = result.data.map(hond => ({
-                        id: hond.id,
-                        naam: hond.naam || 'Onbekend',
-                        kennelnaam: hond.kennelnaam || '',
-                        stamboomnr: hond.stamboomnr || '-',
-                        displayName: `${hond.naam || 'Onbekend'}${hond.kennelnaam ? ' (' + hond.kennelnaam + ')' : ''}`,
-                        displayWithPedigree: `
-                            <div class="d-flex flex-column">
-                                <span class="fw-bold">${this.escapeHtml(hond.naam || 'Onbekend')}${hond.kennelnaam ? ' (' + this.escapeHtml(hond.kennelnaam) + ')' : ''}</span>
-                                <small class="text-muted">Stamboeknr: ${this.escapeHtml(hond.stamboomnr || '-')}</small>
-                            </div>
-                        `
-                    }));
-                    
+                    if (result.error) {
+                        this.updateSearchStatus('teefSearchStatus', 'Fout bij zoeken in database', true);
+                        callback([]);
+                        return;
+                    }
+
+                    this.clearUnselectedTomSelectOptions(this.teefTomSelect);
+                    const items = this.formatDogsForTomSelect(result.data, 'teven');
+                    this.updateSearchStatus(
+                        'teefSearchStatus',
+                        this.formatResultCountText('teven', items.length, result.total)
+                    );
                     callback(items);
-                }, 300);
+                    setTimeout(() => this.positionRtcDropdown(this.teefTomSelect), 0);
+                } catch (error) {
+                    console.error('❌ Fout bij zoeken naar teef:', error);
+                    this.updateSearchStatus('teefSearchStatus', 'Fout bij zoeken in database', true);
+                    callback();
+                }
             },
             render: {
                 option: function(item, escape) {
                     return `<div>${item.displayWithPedigree}</div>`;
                 },
                 item: function(item, escape) {
-                    return `<div>${item.naam}${item.kennelnaam ? ' (' + item.kennelnaam + ')' : ''} - ${item.stamboomnr}</div>`;
+                    return `<div>${escape(item.naam)}${item.kennelnaam ? ' (' + escape(item.kennelnaam) + ')' : ''} - ${escape(item.stamboomnr)}</div>`;
                 }
             },
             onChange: (value) => {
@@ -627,6 +975,8 @@ class ReuTeefCombinatie {
                 }
             }
         });
+
+        this.attachDropdownPositioning(this.teefTomSelect);
         
         if (initialValue) {
             const hond = await this.getHondById(initialValue);
@@ -666,59 +1016,61 @@ class ReuTeefCombinatie {
             labelField: 'displayName',
             searchField: ['naam', 'kennelnaam', 'stamboomnr'],
             create: false,
-            maxOptions: 100,
+            maxOptions: 250,
             maxItems: 1,
             placeholder: this.t('typeToSearch'),
+            dropdownParent: this.getDropdownParent(),
             loadThrottle: 300,
             preload: false,
-            load: (query, callback) => {
-                if (query.length < 2) {
+            shouldLoad: (query) => String(query || '').trim().length >= 2,
+            // Laat de server-resultaten altijd door (accenten / meerdere woorden)
+            score: () => () => 1,
+            load: async (query, callback) => {
+                const trimmedQuery = String(query || '').trim();
+                if (trimmedQuery.length < 2) {
+                    this.updateSearchStatus('reuSearchStatus', this.t('typeToSearch'));
                     callback([]);
                     return;
                 }
                 
-                if (this.searchTimeout) {
-                    clearTimeout(this.searchTimeout);
-                }
-                
-                this.searchTimeout = setTimeout(async () => {
-                    console.log('🔍 Zoeken naar reu:', query);
-                    const result = await this.getDogsByGender('reuen', query, 1, 100);
+                const requestId = ++this.reuRequestId;
+                this.updateSearchStatus('reuSearchStatus', this.t('loading'));
+                try {
+                    console.log('🔍 Zoeken naar reu:', trimmedQuery);
+                    const result = await this.getDogsByGender('reuen', trimmedQuery, 1, 250);
                     
-                    // Bewaar voor later gebruik (stamboom)
-                    result.data.forEach(hond => {
-                        if (!this.allHonden.find(d => Number(d.id) === Number(hond.id))) {
-                            this.allHonden.push(hond);
-                        }
-                        this.hondenCache.set(hond.id, hond);
-                        if (hond.stamboomnr) {
-                            this.hondenCache.set(hond.stamboomnr, hond);
-                        }
-                    });
+                    // Negeer verouderde antwoorden
+                    if (requestId !== this.reuRequestId) {
+                        callback();
+                        return;
+                    }
                     
-                    const items = result.data.map(hond => ({
-                        id: hond.id,
-                        naam: hond.naam || 'Onbekend',
-                        kennelnaam: hond.kennelnaam || '',
-                        stamboomnr: hond.stamboomnr || '-',
-                        displayName: `${hond.naam || 'Onbekend'}${hond.kennelnaam ? ' (' + hond.kennelnaam + ')' : ''}`,
-                        displayWithPedigree: `
-                            <div class="d-flex flex-column">
-                                <span class="fw-bold">${this.escapeHtml(hond.naam || 'Onbekend')}${hond.kennelnaam ? ' (' + this.escapeHtml(hond.kennelnaam) + ')' : ''}</span>
-                                <small class="text-muted">Stamboeknr: ${this.escapeHtml(hond.stamboomnr || '-')}</small>
-                            </div>
-                        `
-                    }));
-                    
+                    if (result.error) {
+                        this.updateSearchStatus('reuSearchStatus', 'Fout bij zoeken in database', true);
+                        callback([]);
+                        return;
+                    }
+
+                    this.clearUnselectedTomSelectOptions(this.reuTomSelect);
+                    const items = this.formatDogsForTomSelect(result.data, 'reuen');
+                    this.updateSearchStatus(
+                        'reuSearchStatus',
+                        this.formatResultCountText('reuen', items.length, result.total)
+                    );
                     callback(items);
-                }, 300);
+                    setTimeout(() => this.positionRtcDropdown(this.reuTomSelect), 0);
+                } catch (error) {
+                    console.error('❌ Fout bij zoeken naar reu:', error);
+                    this.updateSearchStatus('reuSearchStatus', 'Fout bij zoeken in database', true);
+                    callback();
+                }
             },
             render: {
                 option: function(item, escape) {
                     return `<div>${item.displayWithPedigree}</div>`;
                 },
                 item: function(item, escape) {
-                    return `<div>${item.naam}${item.kennelnaam ? ' (' + item.kennelnaam + ')' : ''} - ${item.stamboomnr}</div>`;
+                    return `<div>${escape(item.naam)}${item.kennelnaam ? ' (' + escape(item.kennelnaam) + ')' : ''} - ${escape(item.stamboomnr)}</div>`;
                 }
             },
             onChange: (value) => {
@@ -736,6 +1088,8 @@ class ReuTeefCombinatie {
                 }
             }
         });
+
+        this.attachDropdownPositioning(this.reuTomSelect);
         
         if (initialValue) {
             const hond = await this.getHondById(initialValue);
@@ -773,6 +1127,9 @@ class ReuTeefCombinatie {
         this.selectedTeef = null;
         this.selectedReu = null;
         
+        // Ruim oude listeners op voor een schone herinitialisatie
+        this.cleanupDropdownListeners();
+
         // Leeg de cache voor de Tom Select (wordt dynamisch gevuld)
         this.allHonden = [];
         this.hondenCache.clear();
@@ -805,7 +1162,7 @@ class ReuTeefCombinatie {
                                 <select id="motherSelect" class="form-control" placeholder="${t('typeToSearch')}">
                                     <option value="">${t('typeToSearch')}</option>
                                 </select>
-                                <small class="text-muted d-block mt-2">${t('typeToSearch')}</small>
+                                <small id="teefSearchStatus" class="text-muted d-block mt-2">${t('typeToSearch')}</small>
                             </div>
                             
                             <div id="teefDetails" class="mt-3 ${this.selectedTeef ? '' : 'd-none'}">
@@ -828,7 +1185,7 @@ class ReuTeefCombinatie {
                                 <select id="fatherSelect" class="form-control" placeholder="${t('typeToSearch')}">
                                     <option value="">${t('typeToSearch')}</option>
                                 </select>
-                                <small class="text-muted d-block mt-2">${t('typeToSearch')}</small>
+                                <small id="reuSearchStatus" class="text-muted d-block mt-2">${t('typeToSearch')}</small>
                             </div>
                             
                             <div id="reuDetails" class="mt-3 ${this.selectedReu ? '' : 'd-none'}">
@@ -871,10 +1228,19 @@ class ReuTeefCombinatie {
     }
     
     addStyles() {
-        if (!document.querySelector('#reuteef-combinatie-styles')) {
-            const style = document.createElement('style');
-            style.id = 'reuteef-combinatie-styles';
-            style.textContent = `
+        const existingStyle = document.querySelector('#reuteef-combinatie-styles');
+        if (existingStyle) {
+            existingStyle.remove();
+        }
+        const style = document.createElement('style');
+        style.id = 'reuteef-combinatie-styles';
+        style.textContent = `
+                /* Voorkom afknippen van dropdowns in kaarten */
+                #breedingContent .card,
+                #breedingContent .card-body {
+                    overflow: visible !important;
+                }
+
                 /* Tom Select styling */
                 .ts-control {
                     border-radius: 8px;
@@ -889,11 +1255,32 @@ class ReuTeefCombinatie {
                 
                 .ts-dropdown {
                     border-radius: 8px;
-                    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+                    box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+                }
+
+                .ts-dropdown.rtc-ts-dropdown {
+                    position: fixed !important;
+                    z-index: 2060 !important;
+                    background: #ffffff;
+                    border: 1px solid #ced4da;
+                    border-radius: 8px;
+                    max-height: none !important;
+                    overflow: visible !important;
+                }
+
+                .ts-dropdown.rtc-ts-dropdown .ts-dropdown-content {
+                    max-height: 360px !important;
+                    overflow-y: auto !important;
+                    overscroll-behavior: contain;
                 }
                 
                 .ts-dropdown .option {
                     padding: 10px 12px;
+                    border-bottom: 1px solid #f1f3f5;
+                }
+
+                .ts-dropdown .option:last-child {
+                    border-bottom: none;
                 }
                 
                 .ts-dropdown .option.active {
@@ -995,8 +1382,7 @@ class ReuTeefCombinatie {
                     }
                 }
             `;
-            document.head.appendChild(style);
-        }
+        document.head.appendChild(style);
     }
     
     async selectTeef(hond) {
