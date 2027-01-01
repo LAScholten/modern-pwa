@@ -5,8 +5,7 @@
  * Beheert het zoeken naar honden met real-time filtering op naam en kennelnaam
  * GEBRUIKT EXACT DEZELFDE ZOEKLOGICA ALS PRIVATEINFOMANAGER
  * MET ACCENT-INSENSITIVE ZOEKEN VIA DE honden_normalized VIEW
- * 
- * NAKOMELINGEN FUNCTIONALITEIT IS VERPLAATST NAAR OffspringManager.js
+ * INCLUSIEF INGEBOUWDE NAKOMELINGEN- EN BROERS/ZUSSEN-OVERZICHTEN
  */
 
 class SearchManager extends BaseModule {
@@ -26,8 +25,14 @@ class SearchManager extends BaseModule {
         this.filteredKennels = [];
         this.minSearchLength = 2;
         
-        // Offspring Manager
-        this.offspringManager = null;
+        // Ingebouwde caches en staat voor nakomelingen & broers/zussen
+        this.dogOffspringCache = new Map();
+        this.dogSiblingsCache = new Map();
+        this.dogPrivateInfoCheckCache = new Map();
+        this.currentOffspringModalDogId = null;
+        this.currentOffspringModalDogName = null;
+        this.currentSiblingsModalDogId = null;
+        this.currentSiblingsModalDogName = null;
         
         this.translations = {
             nl: {
@@ -566,34 +571,16 @@ class SearchManager extends BaseModule {
     injectDependencies(db, auth) {
         this.db = window.hondenService || db;
         this.auth = window.auth || auth;
-        
-        // Initialiseer OffspringManager en set callbacks
-        this.offspringManager = new OffspringManager();
-        this.offspringManager.injectDependencies(db, auth);
-        
-        // Zet callbacks voor OffspringManager
-        this.offspringManager.setCallbacks(
-            (dogId, dogName, source) => this.showDogDetailsModal(dogId, dogName, source),
-            (stamboomnr) => this.getPrivateInfoForDog(stamboomnr),
-            (dogId) => this.getDogDetails(dogId)
-        );
-        
-        console.log('SearchManager: dependencies geïnjecteerd en OffspringManager geïnitialiseerd');
+        console.log('SearchManager: dependencies geïnjecteerd');
     }
     
     initialize() {
         console.log('SearchManager: initializing...');
-        if (this.offspringManager) {
-            this.offspringManager.initialize();
-        }
         return Promise.resolve();
     }
     
     updateLanguage(lang) {
         this.currentLang = lang;
-        if (this.offspringManager) {
-            this.offspringManager.updateLanguage(lang);
-        }
         if (this.stamboomManager) {
             this.stamboomManager.updateLanguage(lang);
         }
@@ -887,6 +874,54 @@ class SearchManager extends BaseModule {
                 }
             }
             
+            const closeOffspringBtn = e.target.closest('.offspring-modal-close');
+            if (closeOffspringBtn || e.target.id === 'offspringModalOverlay') {
+                this.closeOffspringModal();
+            }
+            
+            const closeSiblingsBtn = e.target.closest('.siblings-modal-close');
+            if (closeSiblingsBtn || e.target.id === 'siblingsModalOverlay') {
+                this.closeSiblingsModal();
+            }
+            
+            const backToOffspringBtn = e.target.closest('.back-to-offspring-btn');
+            if (backToOffspringBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const overlay = document.getElementById('dogDetailsModalOverlay');
+                if (overlay) {
+                    overlay.style.display = 'none';
+                    setTimeout(() => {
+                        if (overlay.parentNode) {
+                            overlay.parentNode.removeChild(overlay);
+                        }
+                        if (this.currentOffspringModalDogId) {
+                            this.showOffspringModal(this.currentOffspringModalDogId, this.currentOffspringModalDogName || '');
+                        }
+                    }, 300);
+                }
+            }
+            
+            const backToSiblingsBtn = e.target.closest('.back-to-siblings-btn');
+            if (backToSiblingsBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const overlay = document.getElementById('dogDetailsModalOverlay');
+                if (overlay) {
+                    overlay.style.display = 'none';
+                    setTimeout(() => {
+                        if (overlay.parentNode) {
+                            overlay.parentNode.removeChild(overlay);
+                        }
+                        if (this.currentSiblingsModalDogId) {
+                            this.showSiblingsModal(this.currentSiblingsModalDogId, this.currentSiblingsModalDogName || '');
+                        }
+                    }, 300);
+                }
+            }
+            
             const closeHealthAnalysisBtn = e.target.closest('.health-analysis-modal-close');
             if (closeHealthAnalysisBtn || e.target.id === 'healthAnalysisModalOverlay') {
                 this.closeHealthAnalysisModal();
@@ -894,8 +929,19 @@ class SearchManager extends BaseModule {
         });
         
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && document.getElementById('healthAnalysisModalOverlay')) {
+            if (e.key !== 'Escape') return;
+            if (document.getElementById('healthAnalysisModalOverlay')) {
                 this.closeHealthAnalysisModal();
+            } else if (document.getElementById('dogDetailsModalOverlay')) {
+                const overlay = document.getElementById('dogDetailsModalOverlay');
+                overlay.style.display = 'none';
+                setTimeout(() => {
+                    if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+                }, 300);
+            } else if (document.getElementById('offspringModalOverlay')) {
+                this.closeOffspringModal();
+            } else if (document.getElementById('siblingsModalOverlay')) {
+                this.closeSiblingsModal();
             }
         });
     }
@@ -1412,10 +1458,10 @@ class SearchManager extends BaseModule {
         let backButtonText = this.t('backToSearch');
         let backButtonClass = 'back-to-search-btn';
         if (source === 'offspring') {
-            backButtonText = this.t('backToOffspring');
+            backButtonText = this.translateWithFallback('backToOffspring', 'Terug naar nakomelingen', 'Back to offspring', 'Zurück zu Nachkommen');
             backButtonClass = 'back-to-offspring-btn';
         } else if (source === 'siblings') {
-            backButtonText = this.t('backToSiblings');
+            backButtonText = this.translateWithFallback('backToSiblings', 'Terug naar broers/zussen', 'Back to siblings', 'Zurück zu Geschwistern');
             backButtonClass = 'back-to-siblings-btn';
         } else if (source === 'kennel') {
             backButtonText = this.t('backToSearch');
@@ -1612,8 +1658,10 @@ class SearchManager extends BaseModule {
                           dog.geslacht === 'teven' ? t('female') : t('unknown');
         
         const hasPhotos = await this.checkDogHasPhotos(dog.id);
-        const offspringCount = await (this.offspringManager ? this.offspringManager.getOffspringCount(dog.id) : 0);
-        const siblingsCount = await (this.offspringManager ? this.offspringManager.getSiblingsCount(dog.id) : 0);
+        const offspringCount = await this.getOffspringCount(dog.id);
+        const siblingsCount = await this.getSiblingsCount(dog.id);
+        const viewOffspringLabel = this.translateWithFallback('viewOffspring', 'Nakomelingen', 'Offspring', 'Nachkommen');
+        const viewSiblingsLabel = this.translateWithFallback('viewSiblings', 'Broers & zussen', 'Siblings', 'Geschwister');
         
         let html = `
             <div class="dog-details-content">
@@ -1638,12 +1686,12 @@ class SearchManager extends BaseModule {
                                            data-dog-id="${dog.id}" 
                                            data-dog-name="${displayValue(dog.naam)}">
                                             <i class="bi bi-people-fill"></i>
-                                            ${this.offspringManager.t('viewOffspring')} (${offspringCount})
+                                            ${viewOffspringLabel} (${offspringCount})
                                         </a>
                                         ` : `
                                         <span class="offspring-badge" style="background: #6c757d; cursor: default;">
                                             <i class="bi bi-people"></i>
-                                            ${this.offspringManager.t('viewOffspring')} (0)
+                                            ${viewOffspringLabel} (0)
                                         </span>
                                         `}
                                         
@@ -1652,12 +1700,12 @@ class SearchManager extends BaseModule {
                                            data-dog-id="${dog.id}" 
                                            data-dog-name="${displayValue(dog.naam)}">
                                             <i class="bi bi-people"></i>
-                                            ${this.offspringManager.t('viewSiblings')} (${siblingsCount})
+                                            ${viewSiblingsLabel} (${siblingsCount})
                                         </a>
                                         ` : `
                                         <span class="siblings-badge" style="background: #6c757d; cursor: default;">
                                             <i class="bi bi-people"></i>
-                                            ${this.offspringManager.t('viewSiblings')} (0)
+                                            ${viewSiblingsLabel} (0)
                                         </span>
                                         `}
                                         
@@ -1858,9 +1906,7 @@ class SearchManager extends BaseModule {
                     }, 300);
                 }
                 
-                if (this.offspringManager) {
-                    this.offspringManager.showOffspringModal(newDogId, newDogName);
-                }
+                this.showOffspringModal(newDogId, newDogName);
             });
         });
         
@@ -1882,9 +1928,7 @@ class SearchManager extends BaseModule {
                     }, 300);
                 }
                 
-                if (this.offspringManager) {
-                    this.offspringManager.showSiblingsModal(newDogId, newDogName);
-                }
+                this.showSiblingsModal(newDogId, newDogName);
             });
         });
         
@@ -3349,8 +3393,10 @@ class SearchManager extends BaseModule {
                           dog.geslacht === 'teven' ? t('female') : t('unknown');
         
         const hasPhotos = await this.checkDogHasPhotos(dog.id);
-        const offspringCount = await (this.offspringManager ? this.offspringManager.getOffspringCount(dog.id) : 0);
-        const siblingsCount = await (this.offspringManager ? this.offspringManager.getSiblingsCount(dog.id) : 0);
+        const offspringCount = await this.getOffspringCount(dog.id);
+        const siblingsCount = await this.getSiblingsCount(dog.id);
+        const viewOffspringLabel = this.translateWithFallback('viewOffspring', 'Nakomelingen', 'Offspring', 'Nachkommen');
+        const viewSiblingsLabel = this.translateWithFallback('viewSiblings', 'Broers & zussen', 'Siblings', 'Geschwister');
         
         const html = `
             <div class="p-3">
@@ -3388,12 +3434,12 @@ class SearchManager extends BaseModule {
                                            data-dog-id="${dog.id}" 
                                            data-dog-name="${displayValue(dog.naam)}">
                                             <i class="bi bi-people-fill"></i>
-                                            ${this.offspringManager.t('viewOffspring')} (${offspringCount})
+                                            ${viewOffspringLabel} (${offspringCount})
                                         </a>
                                         ` : `
                                         <span class="offspring-badge" style="background: #6c757d; cursor: default;">
                                             <i class="bi bi-people"></i>
-                                            ${this.offspringManager.t('viewOffspring')} (0)
+                                            ${viewOffspringLabel} (0)
                                         </span>
                                         `}
                                         
@@ -3402,12 +3448,12 @@ class SearchManager extends BaseModule {
                                            data-dog-id="${dog.id}" 
                                            data-dog-name="${displayValue(dog.naam)}">
                                             <i class="bi bi-people"></i>
-                                            ${this.offspringManager.t('viewSiblings')} (${siblingsCount})
+                                            ${viewSiblingsLabel} (${siblingsCount})
                                         </a>
                                         ` : `
                                         <span class="siblings-badge" style="background: #6c757d; cursor: default;">
                                             <i class="bi bi-people"></i>
-                                            ${this.offspringManager.t('viewSiblings')} (0)
+                                            ${viewSiblingsLabel} (0)
                                         </span>
                                         `}
                                         
@@ -3634,9 +3680,7 @@ class SearchManager extends BaseModule {
                 const newDogId = parseInt(btn.getAttribute('data-dog-id'));
                 const newDogName = btn.getAttribute('data-dog-name') || '';
                 
-                if (this.offspringManager) {
-                    this.offspringManager.showOffspringModal(newDogId, newDogName);
-                }
+                this.showOffspringModal(newDogId, newDogName);
             });
         });
         
@@ -3648,9 +3692,7 @@ class SearchManager extends BaseModule {
                 const newDogId = parseInt(btn.getAttribute('data-dog-id'));
                 const newDogName = btn.getAttribute('data-dog-name') || '';
                 
-                if (this.offspringManager) {
-                    this.offspringManager.showSiblingsModal(newDogId, newDogName);
-                }
+                this.showSiblingsModal(newDogId, newDogName);
             });
         });
         
@@ -5507,6 +5549,819 @@ class SearchManager extends BaseModule {
             window.uiHandler.showSuccess(message);
         } else {
             console.log('SearchManager Success:', message);
+        }
+    }
+
+    /* =====================================================================
+     * INGEBOUWDE NAKOMELINGEN- EN BROERS/ZUSSEN-OVERZICHTEN (MET ALLE GEZONDHEIDSINFO)
+     * Compact lettertype zodat de popup niet groter wordt.
+     * ===================================================================== */
+
+    hasHealthValue(value) {
+        return value !== null && value !== undefined && String(value).trim() !== '';
+    }
+
+    formatCompactHealthValue(value) {
+        if (!this.hasHealthValue(value)) return '';
+        return this.escapeHtml(String(value).trim());
+    }
+
+    formatCompactHealthWithNote(value, note) {
+        const main = this.formatCompactHealthValue(value);
+        const cleanNote = this.hasHealthValue(note) ? String(note).trim() : '';
+        if (!main && !cleanNote) return '';
+        if (!cleanNote) return main;
+        const escapedNote = this.escapeHtml(cleanNote);
+        return `${main ? `<div>${main}</div>` : ''}<span class="sm-os-health-note" title="${escapedNote}">${escapedNote}</span>`;
+    }
+
+    formatCompactHcPeValue(value, type) {
+        if (!this.hasHealthValue(value)) return '';
+        const raw = String(value).trim();
+        const normalized = raw.toLowerCase();
+        if (normalized === 'onbekend' || normalized === 'unknown' || normalized === 'unbekannt') {
+            return '';
+        }
+        if (normalized === 'vrij' || normalized === 'clear' || normalized === 'free' || normalized === 'frei') {
+            return this.escapeHtml(this.translateWithFallback(type === 'hc' ? 'hcFree' : 'peFree', 'Vrij', 'Clear', 'Frei'));
+        }
+        if (normalized === 'drager' || normalized === 'carrier' || normalized === 'träger' || normalized === 'traeger') {
+            return this.escapeHtml(this.translateWithFallback(type === 'hc' ? 'hcCarrier' : 'peCarrier', 'Drager', 'Carrier', 'Träger'));
+        }
+        if (normalized === 'lijder' || normalized === 'affected' || normalized === 'betroffen') {
+            return this.escapeHtml(this.translateWithFallback(type === 'hc' ? 'hcAffected' : 'peAffected', 'Lijder', 'Affected', 'Betroffen'));
+        }
+        return this.escapeHtml(raw);
+    }
+
+    getOffspringHealthColumns() {
+        return 'id, naam, kennelnaam, stamboomnr, ras, geslacht, geboortedatum, vader_id, moeder_id, heupdysplasie, elleboogdysplasie, patella, ogen, ogenverklaring, dandyWalker, LUW, schildklier, schildklierverklaring, HC, PE, opmerkingen';
+    }
+
+    addOffspringCompactStyles() {
+        if (document.getElementById('searchmanager-offspring-compact-styles')) return;
+        const style = document.createElement('style');
+        style.id = 'searchmanager-offspring-compact-styles';
+        style.textContent = `
+            #offspringModalOverlay .offspring-stats .alert,
+            #siblingsModalOverlay .siblings-stats .alert {
+                padding: 0.45rem 0.75rem;
+                margin-bottom: 0;
+                font-size: 0.78rem;
+            }
+
+            #offspringModalOverlay .offspring-stats,
+            #siblingsModalOverlay .siblings-stats {
+                margin-bottom: 0.65rem !important;
+            }
+
+            #offspringModalOverlay .offspring-list-container h6,
+            #siblingsModalOverlay .siblings-list-container h6 {
+                font-size: 0.82rem;
+                margin-bottom: 0.4rem !important;
+            }
+
+            #offspringModalOverlay .sm-os-table,
+            #siblingsModalOverlay .sm-os-table {
+                width: 100%;
+                font-size: 0.71rem;
+                line-height: 1.2;
+                margin-bottom: 0;
+            }
+
+            #offspringModalOverlay .sm-os-table thead th,
+            #siblingsModalOverlay .sm-os-table thead th {
+                font-size: 0.67rem;
+                font-weight: 700;
+                padding: 0.3rem 0.32rem;
+                white-space: nowrap;
+                vertical-align: middle;
+                border-bottom-width: 1px;
+            }
+
+            #offspringModalOverlay .sm-os-table tbody td,
+            #siblingsModalOverlay .sm-os-table tbody td {
+                padding: 0.25rem 0.32rem;
+                vertical-align: middle;
+            }
+
+            #offspringModalOverlay .sm-os-table tbody tr,
+            #siblingsModalOverlay .sm-os-table tbody tr {
+                cursor: pointer;
+            }
+
+            #offspringModalOverlay .sm-os-table code,
+            #siblingsModalOverlay .sm-os-table code {
+                font-size: 0.65rem;
+                white-space: nowrap;
+            }
+
+            #offspringModalOverlay .sm-os-table .badge,
+            #siblingsModalOverlay .sm-os-table .badge {
+                font-size: 0.6rem;
+                padding: 0.18em 0.4em;
+                font-weight: 600;
+            }
+
+            #offspringModalOverlay .sm-os-health,
+            #siblingsModalOverlay .sm-os-health {
+                text-align: center;
+                font-size: 0.66rem;
+                max-width: 88px;
+                word-break: break-word;
+            }
+
+            #offspringModalOverlay .sm-os-year,
+            #siblingsModalOverlay .sm-os-year {
+                text-align: center;
+                white-space: nowrap;
+            }
+
+            #offspringModalOverlay .sm-os-subtext,
+            #siblingsModalOverlay .sm-os-subtext {
+                font-size: 0.63rem;
+                line-height: 1.15;
+            }
+
+            #offspringModalOverlay .sm-os-health-note,
+            #siblingsModalOverlay .sm-os-health-note {
+                display: block;
+                font-size: 0.58rem;
+                font-style: italic;
+                color: #6c757d;
+                max-width: 86px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                margin: 0 auto;
+            }
+
+            #offspringModalOverlay .sm-os-hint,
+            #siblingsModalOverlay .sm-os-hint {
+                font-size: 0.72rem;
+            }
+
+            @media (max-width: 1200px) {
+                #offspringModalOverlay .sm-os-table,
+                #siblingsModalOverlay .sm-os-table {
+                    font-size: 0.66rem;
+                }
+
+                #offspringModalOverlay .sm-os-table thead th,
+                #siblingsModalOverlay .sm-os-table thead th {
+                    font-size: 0.62rem;
+                    padding: 0.25rem 0.25rem;
+                }
+
+                #offspringModalOverlay .sm-os-table tbody td,
+                #siblingsModalOverlay .sm-os-table tbody td {
+                    padding: 0.2rem 0.25rem;
+                }
+            }
+
+            @media (max-width: 768px) {
+                #offspringModalOverlay .sm-os-table,
+                #siblingsModalOverlay .sm-os-table {
+                    min-width: 920px;
+                    font-size: 0.67rem;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    closeOffspringModal() {
+        const overlay = document.getElementById('offspringModalOverlay');
+        if (!overlay) return;
+        overlay.style.display = 'none';
+        setTimeout(() => {
+            if (overlay.parentNode) {
+                overlay.parentNode.removeChild(overlay);
+            }
+            this.currentOffspringModalDogId = null;
+            this.currentOffspringModalDogName = null;
+        }, 300);
+    }
+
+    closeSiblingsModal() {
+        const overlay = document.getElementById('siblingsModalOverlay');
+        if (!overlay) return;
+        overlay.style.display = 'none';
+        setTimeout(() => {
+            if (overlay.parentNode) {
+                overlay.parentNode.removeChild(overlay);
+            }
+            this.currentSiblingsModalDogId = null;
+            this.currentSiblingsModalDogName = null;
+        }, 300);
+    }
+
+    async hasRemarksOrPrivateInfoForRow(dog) {
+        const tooltips = [];
+        if (dog.opmerkingen && String(dog.opmerkingen).trim() !== '') {
+            tooltips.push(this.translateWithFallback('hasRemarks', 'Opmerkingen aanwezig', 'Remarks available', 'Bemerkungen verfügbar'));
+        }
+        if (dog.stamboomnr) {
+            let hasPrivate = false;
+            if (this.dogPrivateInfoCheckCache.has(dog.stamboomnr)) {
+                hasPrivate = this.dogPrivateInfoCheckCache.get(dog.stamboomnr);
+            } else {
+                const notes = await this.getPrivateInfoForDog(dog.stamboomnr);
+                hasPrivate = notes !== null && String(notes).trim() !== '';
+                this.dogPrivateInfoCheckCache.set(dog.stamboomnr, hasPrivate);
+            }
+            if (hasPrivate) {
+                tooltips.push(this.translateWithFallback('hasPrivateInfo', 'Privé informatie aanwezig', 'Private information available', 'Private Informationen verfügbar'));
+            }
+        }
+        return {
+            hasInfo: tooltips.length > 0,
+            tooltip: tooltips.join(', ')
+        };
+    }
+
+    async getOffspringCount(dogId) {
+        if (!dogId || dogId === 0) return 0;
+        if (this.dogOffspringCache.has(dogId)) {
+            return this.dogOffspringCache.get(dogId).length;
+        }
+        try {
+            const { count, error } = await window.supabase
+                .from('honden')
+                .select('*', { count: 'exact', head: true })
+                .or(`vader_id.eq.${dogId},moeder_id.eq.${dogId}`);
+            if (error) {
+                console.error('Fout bij tellen nakomelingen:', error);
+                return 0;
+            }
+            return count || 0;
+        } catch (error) {
+            console.error('Fout bij tellen nakomelingen:', error);
+            return 0;
+        }
+    }
+
+    async getSiblingsCount(dogId) {
+        if (!dogId || dogId === 0) return 0;
+        if (this.dogSiblingsCache.has(dogId)) {
+            return this.dogSiblingsCache.get(dogId).length;
+        }
+        try {
+            const dog = await this.getDogDetails(dogId);
+            if (!dog) return 0;
+            const fatherId = dog.vader_id;
+            const motherId = dog.moeder_id;
+            if (!fatherId && !motherId) return 0;
+
+            let query = window.supabase
+                .from('honden')
+                .select('*', { count: 'exact', head: true });
+            if (fatherId && motherId) {
+                query = query.or(`vader_id.eq.${fatherId},moeder_id.eq.${motherId}`);
+            } else if (fatherId) {
+                query = query.eq('vader_id', fatherId);
+            } else {
+                query = query.eq('moeder_id', motherId);
+            }
+
+            const { count, error } = await query;
+            if (error) {
+                console.error('Fout bij tellen broers/zussen:', error);
+                return 0;
+            }
+            return Math.max(0, (count || 0) - 1);
+        } catch (error) {
+            console.error('Fout bij tellen broers/zussen:', error);
+            return 0;
+        }
+    }
+
+    async getDogOffspring(dogId) {
+        if (!dogId || dogId === 0) return [];
+        if (this.dogOffspringCache.has(dogId)) {
+            return this.dogOffspringCache.get(dogId);
+        }
+        try {
+            let { data: offspringRows, error } = await window.supabase
+                .from('honden')
+                .select(this.getOffspringHealthColumns())
+                .or(`vader_id.eq.${dogId},moeder_id.eq.${dogId}`);
+
+            if (error) {
+                console.warn('SearchManager: fallback naar * bij ophalen nakomelingen:', error);
+                ({ data: offspringRows, error } = await window.supabase
+                    .from('honden')
+                    .select('*')
+                    .or(`vader_id.eq.${dogId},moeder_id.eq.${dogId}`));
+            }
+            if (error) {
+                console.error('Fout bij ophalen nakomelingen:', error);
+                return [];
+            }
+            if (!offspringRows || offspringRows.length === 0) {
+                this.dogOffspringCache.set(dogId, []);
+                return [];
+            }
+
+            const unknownLabel = this.translateWithFallback('parentsUnknown', 'Onbekend', 'Unknown', 'Unbekannt');
+            const withParents = await Promise.all(offspringRows.map(async (puppy) => {
+                let fatherInfo = { id: null, naam: unknownLabel, stamboomnr: '', kennelnaam: '' };
+                let motherInfo = { id: null, naam: unknownLabel, stamboomnr: '', kennelnaam: '' };
+
+                if (puppy.vader_id) {
+                    const father = await this.getDogDetails(puppy.vader_id);
+                    if (father) {
+                        fatherInfo = {
+                            id: father.id,
+                            naam: father.naam || unknownLabel,
+                            stamboomnr: father.stamboomnr || '',
+                            kennelnaam: father.kennelnaam || ''
+                        };
+                    }
+                }
+                if (puppy.moeder_id) {
+                    const mother = await this.getDogDetails(puppy.moeder_id);
+                    if (mother) {
+                        motherInfo = {
+                            id: mother.id,
+                            naam: mother.naam || unknownLabel,
+                            stamboomnr: mother.stamboomnr || '',
+                            kennelnaam: mother.kennelnaam || ''
+                        };
+                    }
+                }
+
+                const infoStatus = await this.hasRemarksOrPrivateInfoForRow(puppy);
+                return {
+                    ...puppy,
+                    fatherInfo,
+                    motherInfo,
+                    hasInfoIcon: infoStatus.hasInfo,
+                    infoTooltip: infoStatus.tooltip
+                };
+            }));
+
+            withParents.sort((a, b) => {
+                const dateA = a.geboortedatum ? new Date(a.geboortedatum) : new Date(0);
+                const dateB = b.geboortedatum ? new Date(b.geboortedatum) : new Date(0);
+                return dateB - dateA;
+            });
+
+            this.dogOffspringCache.set(dogId, withParents);
+            return withParents;
+        } catch (error) {
+            console.error('Fout bij ophalen nakomelingen voor hond:', dogId, error);
+            return [];
+        }
+    }
+
+    async getDogSiblings(dogId) {
+        if (!dogId || dogId === 0) return [];
+        if (this.dogSiblingsCache.has(dogId)) {
+            return this.dogSiblingsCache.get(dogId);
+        }
+        try {
+            const dog = await this.getDogDetails(dogId);
+            if (!dog) return [];
+            const fatherId = dog.vader_id;
+            const motherId = dog.moeder_id;
+            if (!fatherId && !motherId) {
+                this.dogSiblingsCache.set(dogId, []);
+                return [];
+            }
+
+            const buildQuery = (columns) => {
+                let q = window.supabase.from('honden').select(columns);
+                if (fatherId && motherId) {
+                    q = q.or(`vader_id.eq.${fatherId},moeder_id.eq.${motherId}`);
+                } else if (fatherId) {
+                    q = q.eq('vader_id', fatherId);
+                } else {
+                    q = q.eq('moeder_id', motherId);
+                }
+                return q;
+            };
+
+            let { data: siblingRows, error } = await buildQuery(this.getOffspringHealthColumns());
+            if (error) {
+                console.warn('SearchManager: fallback naar * bij ophalen broers/zussen:', error);
+                ({ data: siblingRows, error } = await buildQuery('*'));
+            }
+            if (error) {
+                console.error('Fout bij ophalen broers/zussen:', error);
+                return [];
+            }
+            if (!siblingRows || siblingRows.length === 0) {
+                this.dogSiblingsCache.set(dogId, []);
+                return [];
+            }
+
+            const filtered = siblingRows.filter(s => Number(s.id) !== Number(dogId));
+            const unknownLabel = this.translateWithFallback('parentsUnknown', 'Onbekend', 'Unknown', 'Unbekannt');
+            const withParents = await Promise.all(filtered.map(async (sibling) => {
+                const sameFather = fatherId && Number(sibling.vader_id) === Number(fatherId);
+                const sameMother = motherId && Number(sibling.moeder_id) === Number(motherId);
+                const siblingType = (sameFather && sameMother) ? 'full' : 'half';
+
+                let fatherInfo = { id: null, naam: unknownLabel, stamboomnr: '', kennelnaam: '' };
+                let motherInfo = { id: null, naam: unknownLabel, stamboomnr: '', kennelnaam: '' };
+
+                if (sibling.vader_id) {
+                    const father = await this.getDogDetails(sibling.vader_id);
+                    if (father) {
+                        fatherInfo = {
+                            id: father.id,
+                            naam: father.naam || unknownLabel,
+                            stamboomnr: father.stamboomnr || '',
+                            kennelnaam: father.kennelnaam || ''
+                        };
+                    }
+                }
+                if (sibling.moeder_id) {
+                    const mother = await this.getDogDetails(sibling.moeder_id);
+                    if (mother) {
+                        motherInfo = {
+                            id: mother.id,
+                            naam: mother.naam || unknownLabel,
+                            stamboomnr: mother.stamboomnr || '',
+                            kennelnaam: mother.kennelnaam || ''
+                        };
+                    }
+                }
+
+                const infoStatus = await this.hasRemarksOrPrivateInfoForRow(sibling);
+                return {
+                    ...sibling,
+                    siblingType,
+                    fatherInfo,
+                    motherInfo,
+                    sortOrder: siblingType === 'full' ? 0 : 1,
+                    hasInfoIcon: infoStatus.hasInfo,
+                    infoTooltip: infoStatus.tooltip
+                };
+            }));
+
+            withParents.sort((a, b) => {
+                if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+                const dateA = a.geboortedatum ? new Date(a.geboortedatum) : new Date(0);
+                const dateB = b.geboortedatum ? new Date(b.geboortedatum) : new Date(0);
+                return dateA - dateB;
+            });
+
+            this.dogSiblingsCache.set(dogId, withParents);
+            return withParents;
+        } catch (error) {
+            console.error('Fout bij ophalen broers/zussen voor hond:', dogId, error);
+            return [];
+        }
+    }
+
+    renderOffspringHealthHeaders() {
+        const tf = (k, nl, en, de) => this.escapeHtml(this.translateWithFallback(k, nl, en, de));
+        return `
+            <th scope="col" class="text-center" title="${tf('hipDysplasia', 'Heupdysplasie', 'Hip Dysplasia', 'Hüftdysplasie')}">HD</th>
+            <th scope="col" class="text-center" title="${tf('elbowDysplasia', 'Elleboogdysplasie', 'Elbow Dysplasia', 'Ellbogendysplasie')}">ED</th>
+            <th scope="col" class="text-center" title="${tf('patellaLuxation', 'Patella Luxatie', 'Patella Luxation', 'Patella Luxation')}">PL</th>
+            <th scope="col" class="text-center" title="${tf('eyes', 'Ogen', 'Eyes', 'Augen')}">${tf('colEyes', 'Ogen', 'Eyes', 'Augen')}</th>
+            <th scope="col" class="text-center" title="${tf('dandyWalker', 'Dandy Walker Malformation', 'Dandy Walker Malformation', 'Dandy Walker Malformation')}">DWLM</th>
+            <th scope="col" class="text-center" title="${tf('luw', 'LÜW/LTV', 'LÜW/LTV', 'LÜW/LTV')}">LÜW</th>
+            <th scope="col" class="text-center" title="${tf('thyroid', 'Schildklier', 'Thyroid', 'Schilddrüse')}">${tf('colThyroid', 'Schildkl.', 'Thyroid', 'Schilddr.')}</th>
+            <th scope="col" class="text-center" title="${tf('hypercholestrolmia', 'Hypercholestrolmia', 'Hypercholestrolmia', 'Hypercholestrolmia')}">HC</th>
+            <th scope="col" class="text-center" title="${tf('polioencephalopathyPE', 'Polioencephalopathy-PE', 'Polioencephalopathy-PE', 'Polioencephalopathy-PE')}">PE</th>
+        `;
+    }
+
+    renderOffspringHealthCells(dog) {
+        const luwValue = this.hasHealthValue(dog.LUW) ? dog.LUW : (this.hasHealthValue(dog.luw) ? dog.luw : '');
+        const hcValue = this.hasHealthValue(dog.HC) ? dog.HC : (this.hasHealthValue(dog.hc) ? dog.hc : '');
+        const peValue = this.hasHealthValue(dog.PE) ? dog.PE : (this.hasHealthValue(dog.pe) ? dog.pe : '');
+        const eyesNote = this.hasHealthValue(dog.ogenverklaring) ? dog.ogenverklaring : '';
+        const thyroidNote = this.hasHealthValue(dog.schildklierverklaring) ? dog.schildklierverklaring : '';
+
+        return `
+            <td class="sm-os-health">${this.formatCompactHealthValue(dog.heupdysplasie)}</td>
+            <td class="sm-os-health">${this.formatCompactHealthValue(dog.elleboogdysplasie)}</td>
+            <td class="sm-os-health">${this.formatCompactHealthValue(dog.patella)}</td>
+            <td class="sm-os-health">${this.formatCompactHealthWithNote(dog.ogen, eyesNote)}</td>
+            <td class="sm-os-health">${this.formatCompactHealthValue(dog.dandyWalker)}</td>
+            <td class="sm-os-health">${this.formatCompactHealthValue(luwValue)}</td>
+            <td class="sm-os-health">${this.formatCompactHealthWithNote(dog.schildklier, thyroidNote)}</td>
+            <td class="sm-os-health">${this.formatCompactHcPeValue(hcValue, 'hc')}</td>
+            <td class="sm-os-health">${this.formatCompactHcPeValue(peValue, 'pe')}</td>
+        `;
+    }
+
+    async showOffspringModal(dogId, dogName = '') {
+        this.addOffspringCompactStyles();
+        const existingOverlay = document.getElementById('offspringModalOverlay');
+        if (existingOverlay) {
+            existingOverlay.remove();
+        }
+
+        this.currentOffspringModalDogId = dogId;
+        this.currentOffspringModalDogName = dogName;
+
+        const title = this.translateWithFallback('offspringModalTitle', 'Nakomelingen van {name}', 'Offspring of {name}', 'Nachkommen von {name}').replace('{name}', dogName);
+        const loadingText = this.translateWithFallback('loadingOffspring', 'Nakomelingen laden...', 'Loading offspring...', 'Nachkommen werden geladen...');
+        const closeText = this.translateWithFallback('close', 'Sluiten', 'Close', 'Schließen');
+
+        const overlayHTML = `
+            <div class="modal-overlay offspring-modal-overlay" id="offspringModalOverlay" style="display: flex;">
+                <div class="modal-container offspring-modal-container" style="width: 95%; max-width: 1600px;">
+                    <div class="modal-header offspring-modal-header">
+                        <h5 class="modal-title offspring-modal-title">
+                            <i class="bi bi-people-fill me-2"></i> ${this.escapeHtml(title)}
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white offspring-modal-close" aria-label="${this.escapeHtml(closeText)}"></button>
+                    </div>
+                    <div class="modal-body offspring-modal-body" id="offspringModalContent">
+                        <div class="text-center py-4">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">${this.escapeHtml(loadingText)}</span>
+                            </div>
+                            <p class="mt-3">${this.escapeHtml(loadingText)}</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer offspring-modal-footer">
+                        <button type="button" class="btn btn-secondary offspring-modal-close">
+                            <i class="bi bi-x-lg me-1"></i> ${this.escapeHtml(closeText)}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.body.insertAdjacentHTML('beforeend', overlayHTML);
+        await this.loadAndDisplayOffspring(dogId, dogName);
+    }
+
+    async showSiblingsModal(dogId, dogName = '') {
+        this.addOffspringCompactStyles();
+        const existingOverlay = document.getElementById('siblingsModalOverlay');
+        if (existingOverlay) {
+            existingOverlay.remove();
+        }
+
+        this.currentSiblingsModalDogId = dogId;
+        this.currentSiblingsModalDogName = dogName;
+
+        const title = this.translateWithFallback('siblingsModalTitle', 'Broers en zussen van {name}', 'Siblings of {name}', 'Geschwister von {name}').replace('{name}', dogName);
+        const loadingText = this.translateWithFallback('loadingSiblings', 'Broers en zussen laden...', 'Loading siblings...', 'Geschwister werden geladen...');
+        const closeText = this.translateWithFallback('close', 'Sluiten', 'Close', 'Schließen');
+
+        const overlayHTML = `
+            <div class="modal-overlay siblings-modal-overlay" id="siblingsModalOverlay" style="display: flex;">
+                <div class="modal-container siblings-modal-container" style="width: 95%; max-width: 1600px;">
+                    <div class="modal-header siblings-modal-header">
+                        <h5 class="modal-title siblings-modal-title">
+                            <i class="bi bi-people me-2"></i> ${this.escapeHtml(title)}
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white siblings-modal-close" aria-label="${this.escapeHtml(closeText)}"></button>
+                    </div>
+                    <div class="modal-body siblings-modal-body" id="siblingsModalContent">
+                        <div class="text-center py-4">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">${this.escapeHtml(loadingText)}</span>
+                            </div>
+                            <p class="mt-3">${this.escapeHtml(loadingText)}</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer siblings-modal-footer">
+                        <button type="button" class="btn btn-secondary siblings-modal-close">
+                            <i class="bi bi-x-lg me-1"></i> ${this.escapeHtml(closeText)}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.body.insertAdjacentHTML('beforeend', overlayHTML);
+        await this.loadAndDisplaySiblings(dogId, dogName);
+    }
+
+    async loadAndDisplayOffspring(dogId, dogName) {
+        const contentDiv = document.getElementById('offspringModalContent');
+        if (!contentDiv) return;
+
+        try {
+            const offspring = await this.getDogOffspring(dogId);
+            const count = offspring.length;
+
+            if (count === 0) {
+                const emptyText = this.translateWithFallback('noOffspring', 'Geen nakomelingen gevonden', 'No offspring found', 'Keine Nachkommen gefunden');
+                contentDiv.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="bi bi-people display-1 text-muted opacity-50"></i>
+                        <p class="mt-3 text-muted">${this.escapeHtml(emptyText)}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const tf = (k, nl, en, de) => this.escapeHtml(this.translateWithFallback(k, nl, en, de));
+            let html = `
+                <div class="offspring-stats mb-3">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        ${tf('totalOffspring', 'Totaal aantal', 'Total', 'Gesamtzahl')}: <strong>${count}</strong>
+                    </div>
+                </div>
+                <div class="offspring-list-container">
+                    <h6 class="mb-2">
+                        <i class="bi bi-list-ul me-2"></i> ${tf('offspringList', 'Lijst van nakomelingen', 'List of offspring', 'Liste der Nachkommen')}
+                    </h6>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sm sm-os-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col">#</th>
+                                    <th scope="col">${tf('dogName', 'Naam hond', 'Dog name', 'Hundename')}</th>
+                                    <th scope="col">${tf('fatherColumn', 'Vader', 'Father', 'Vater')}</th>
+                                    <th scope="col">${tf('motherColumn', 'Moeder', 'Mother', 'Mutter')}</th>
+                                    <th scope="col">${tf('pedigreeNumberShort', 'Stamboomn.', 'Pedigree nr.', 'Stammb.-Nr.')}</th>
+                                    ${this.renderOffspringHealthHeaders()}
+                                    <th scope="col" class="text-center">${tf('birthYearShort', 'Jaar', 'Year', 'Jahr')}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+            `;
+
+            offspring.forEach((puppy, index) => {
+                const birthYear = puppy.geboortedatum ? new Date(puppy.geboortedatum).getFullYear() : '?';
+                const fatherDisplay = puppy.fatherInfo.kennelnaam ? `${puppy.fatherInfo.naam} (${puppy.fatherInfo.kennelnaam})` : puppy.fatherInfo.naam;
+                const motherDisplay = puppy.motherInfo.kennelnaam ? `${puppy.motherInfo.naam} (${puppy.motherInfo.kennelnaam})` : puppy.motherInfo.naam;
+                const kennelDisplay = puppy.kennelnaam ? this.escapeHtml(puppy.kennelnaam) : '';
+                const infoIcon = puppy.hasInfoIcon
+                    ? `<span class="text-danger ms-1" style="cursor: help;" title="${this.escapeHtml(puppy.infoTooltip)}"><i class="bi bi-exclamation-triangle-fill"></i></span>`
+                    : '';
+
+                html += `
+                    <tr class="offspring-row" data-dog-id="${puppy.id}" data-dog-name="${this.escapeHtml(puppy.naam || '')}">
+                        <td class="text-muted">${index + 1}</td>
+                        <td>
+                            <strong class="text-primary">${this.escapeHtml(puppy.naam || this.translateWithFallback('unknown', 'Onbekend', 'Unknown', 'Unbekannt'))}</strong>
+                            ${kennelDisplay ? `<br><span class="text-muted sm-os-subtext">${kennelDisplay}${infoIcon}</span>` : (infoIcon ? `<br><span class="text-muted sm-os-subtext">${infoIcon}</span>` : '')}
+                        </td>
+                        <td>${this.escapeHtml(fatherDisplay)}</td>
+                        <td>${this.escapeHtml(motherDisplay)}</td>
+                        <td><code>${this.escapeHtml(puppy.stamboomnr || '')}</code></td>
+                        ${this.renderOffspringHealthCells(puppy)}
+                        <td class="sm-os-year">${birthYear}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="mt-3 text-center sm-os-hint">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        ${tf('viewDogDetailsHint', 'Klik op een rij voor alle details', 'Click a row to view dog details', 'Zeile anklicken für alle Details')}
+                    </small>
+                </div>
+            `;
+
+            contentDiv.innerHTML = html;
+
+            contentDiv.querySelectorAll('.offspring-row').forEach(row => {
+                row.addEventListener('click', () => {
+                    const puppyId = parseInt(row.getAttribute('data-dog-id'), 10);
+                    const puppyName = row.getAttribute('data-dog-name') || '';
+                    const overlay = document.getElementById('offspringModalOverlay');
+                    if (overlay) overlay.style.display = 'none';
+                    this.showDogDetailsModal(puppyId, puppyName, 'offspring');
+                });
+            });
+        } catch (error) {
+            console.error('Fout bij laden nakomelingen:', error);
+            contentDiv.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Fout bij laden nakomelingen: ${this.escapeHtml(error.message || '')}
+                </div>
+            `;
+        }
+    }
+
+    async loadAndDisplaySiblings(dogId, dogName) {
+        const contentDiv = document.getElementById('siblingsModalContent');
+        if (!contentDiv) return;
+
+        try {
+            const siblings = await this.getDogSiblings(dogId);
+            const count = siblings.length;
+
+            if (count === 0) {
+                const emptyText = this.translateWithFallback('noSiblings', 'Geen broers of zussen gevonden', 'No siblings found', 'Keine Geschwister gefunden');
+                contentDiv.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="bi bi-people display-1 text-muted opacity-50"></i>
+                        <p class="mt-3 text-muted">${this.escapeHtml(emptyText)}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const fullCount = siblings.filter(s => s.siblingType === 'full').length;
+            const halfCount = siblings.filter(s => s.siblingType === 'half').length;
+            const tf = (k, nl, en, de) => this.escapeHtml(this.translateWithFallback(k, nl, en, de));
+
+            let html = `
+                <div class="siblings-stats mb-3">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        ${tf('totalOffspring', 'Totaal aantal', 'Total', 'Gesamtzahl')}: <strong>${count}</strong>
+                        (${fullCount} ${tf('fullSiblings', 'Volle broers/zussen', 'Full siblings', 'Vollgeschwister')}, ${halfCount} ${tf('halfSiblings', 'Half broers/zussen', 'Half siblings', 'Halbgeschwister')})
+                    </div>
+                </div>
+                <div class="siblings-list-container">
+                    <h6 class="mb-2">
+                        <i class="bi bi-list-ul me-2"></i> ${tf('siblingsList', 'Lijst van broers en zussen', 'List of siblings', 'Liste der Geschwister')}
+                    </h6>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sm sm-os-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col">#</th>
+                                    <th scope="col">${tf('dogName', 'Naam hond', 'Dog name', 'Hundename')}</th>
+                                    <th scope="col">${tf('fatherColumn', 'Vader', 'Father', 'Vater')}</th>
+                                    <th scope="col">${tf('motherColumn', 'Moeder', 'Mother', 'Mutter')}</th>
+                                    <th scope="col" class="text-center">${tf('siblingType', 'Type', 'Type', 'Typ')}</th>
+                                    <th scope="col">${tf('pedigreeNumberShort', 'Stamboomn.', 'Pedigree nr.', 'Stammb.-Nr.')}</th>
+                                    ${this.renderOffspringHealthHeaders()}
+                                    <th scope="col" class="text-center">${tf('birthYearShort', 'Jaar', 'Year', 'Jahr')}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+            `;
+
+            siblings.forEach((sibling, index) => {
+                const birthYear = sibling.geboortedatum ? new Date(sibling.geboortedatum).getFullYear() : '?';
+                const relationshipText = sibling.siblingType === 'full'
+                    ? this.translateWithFallback('fullSiblingShort', 'Volle', 'Full', 'Voll')
+                    : this.translateWithFallback('halfSiblingShort', 'Half', 'Half', 'Halb');
+                const fatherDisplay = sibling.fatherInfo.kennelnaam ? `${sibling.fatherInfo.naam} (${sibling.fatherInfo.kennelnaam})` : sibling.fatherInfo.naam;
+                const motherDisplay = sibling.motherInfo.kennelnaam ? `${sibling.motherInfo.naam} (${sibling.motherInfo.kennelnaam})` : sibling.motherInfo.naam;
+                const rowClass = sibling.siblingType === 'full' ? 'full-sibling-row' : 'half-sibling-row';
+                const kennelDisplay = sibling.kennelnaam ? this.escapeHtml(sibling.kennelnaam) : '';
+                const infoIcon = sibling.hasInfoIcon
+                    ? `<span class="text-danger ms-1" style="cursor: help;" title="${this.escapeHtml(sibling.infoTooltip)}"><i class="bi bi-exclamation-triangle-fill"></i></span>`
+                    : '';
+
+                html += `
+                    <tr class="sibling-row ${rowClass}" data-dog-id="${sibling.id}" data-dog-name="${this.escapeHtml(sibling.naam || '')}">
+                        <td class="text-muted">${index + 1}</td>
+                        <td>
+                            <strong class="${sibling.siblingType === 'full' ? 'text-success' : 'text-primary'}">${this.escapeHtml(sibling.naam || this.translateWithFallback('unknown', 'Onbekend', 'Unknown', 'Unbekannt'))}</strong>
+                            ${kennelDisplay ? `<br><span class="text-muted sm-os-subtext">${kennelDisplay}${infoIcon}</span>` : (infoIcon ? `<br><span class="text-muted sm-os-subtext">${infoIcon}</span>` : '')}
+                        </td>
+                        <td>${this.escapeHtml(fatherDisplay)}</td>
+                        <td>${this.escapeHtml(motherDisplay)}</td>
+                        <td class="text-center">
+                            <span class="badge ${sibling.siblingType === 'full' ? 'bg-success' : 'bg-info'}">${this.escapeHtml(relationshipText)}</span>
+                        </td>
+                        <td><code>${this.escapeHtml(sibling.stamboomnr || '')}</code></td>
+                        ${this.renderOffspringHealthCells(sibling)}
+                        <td class="sm-os-year">${birthYear}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="mt-3 text-center sm-os-hint">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        ${tf('viewDogDetailsHint', 'Klik op een rij voor alle details', 'Click a row to view dog details', 'Zeile anklicken für alle Details')}
+                    </small>
+                </div>
+            `;
+
+            contentDiv.innerHTML = html;
+
+            contentDiv.querySelectorAll('.sibling-row').forEach(row => {
+                row.addEventListener('click', () => {
+                    const siblingId = parseInt(row.getAttribute('data-dog-id'), 10);
+                    const siblingName = row.getAttribute('data-dog-name') || '';
+                    const overlay = document.getElementById('siblingsModalOverlay');
+                    if (overlay) overlay.style.display = 'none';
+                    this.showDogDetailsModal(siblingId, siblingName, 'siblings');
+                });
+            });
+        } catch (error) {
+            console.error('Fout bij laden broers/zussen:', error);
+            contentDiv.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Fout bij laden broers/zussen: ${this.escapeHtml(error.message || '')}
+                </div>
+            `;
         }
     }
 }
